@@ -1,0 +1,152 @@
+{
+  "meta": {
+    "app": "TinHocPortal",
+    "version": "4.0",
+    "updatedAt": "2026-12-14",
+    "note": "Dữ liệu chuẩn đồng bộ với js/data.js cho chế độ tĩnh hoặc json-server"
+  },
+  "courses": [
+    {
+      "id": "it-overview",
+      "code": "HP-01",
+      "title": "Tổng quan Tin học & Máy tính",
+      "icon": "💻"
+    },
+    {
+      "id": "os-files",
+      "code": "HP-02",
+      "title": "Hệ điều hành & Quản lý tệp",
+      "icon": "📁"
+    },
+    {
+      "id": "word",
+      "code": "HP-03",
+      "title": "Soạn thảo văn bản Microsoft Word",
+      "icon": "📝"
+    },
+    {
+      "id": "excel",
+      "code": "HP-04",
+      "title": "Bảng tính điện tử Microsoft Excel",
+      "icon": "📊"
+    },
+    {
+      "id": "powerpoint",
+      "code": "HP-05",
+      "title": "Thiết kế trình chiếu PowerPoint",
+      "icon": "🎨"
+    },
+    {
+      "id": "network",
+      "code": "HP-06",
+      "title": "Internet & Mạng máy tính",
+      "icon": "🌐"
+    },
+    {
+      "id": "security",
+      "code": "HP-07",
+      "title": "An toàn thông tin & Kỹ năng số",
+      "icon": "🛡️"
+    },
+    {
+      "id": "applied-it",
+      "code": "HP-08",
+      "title": "Ứng dụng Tin học tổng hợp",
+      "icon": "🚀"
+    }
+  ],
+  "users": [
+    {
+      "id": "u1",
+      "code": "SV202601",
+      "name": "Nguyễn An",
+      "email": "student@tinhocportal.vn",
+      "role": "student",
+      "className": "THVP-01",
+      "status": "Hoạt động"
+    },
+    {
+      "id": "u2",
+      "code": "SV202602",
+      "name": "Trần Bảo Châu",
+      "email": "chau.tb@tinhocportal.vn",
+      "role": "student",
+      "className": "THVP-01",
+      "status": "Hoạt động"
+    },
+    {
+      "id": "u3",
+      "code": "SV202603",
+      "name": "Phạm Minh Đức",
+      "email": "duc.pm@tinhocportal.vn",
+      "role": "student",
+      "className": "THVP-02",
+      "status": "Hoạt động"
+    },
+    {
+      "id": "u4",
+      "code": "GV10294",
+      "name": "ThS. Trần Minh Anh",
+      "email": "teacher@tinhocportal.vn",
+      "role": "teacher",
+      "className": "Bộ môn Tin học",
+      "status": "Hoạt động"
+    },
+    {
+      "id": "u5",
+      "code": "QT88412",
+      "name": "Lê Hoàng Nam",
+      "email": "admin@tinhocportal.vn",
+      "role": "admin",
+      "className": "Quản trị hệ thống",
+      "status": "Hoạt động"
+    }
+  ],
+  "practices": [
+    {
+      "id": "pr-word-1",
+      "title": "Định dạng văn bản hành chính & tiêu đề báo cáo",
+      "tool": "Word",
+      "level": "Cơ bản",
+      "duration": "15 phút"
+    },
+    {
+      "id": "pr-excel-1",
+      "title": "Tính thành tiền và tổng doanh thu bằng công thức",
+      "tool": "Excel",
+      "level": "Cơ bản",
+      "duration": "15 phút"
+    },
+    {
+      "id": "pr-ppt-1",
+      "title": "Thiết kế slide mở đầu chuyên nghiệp",
+      "tool": "PowerPoint",
+      "level": "Cơ bản",
+      "duration": "15 phút"
+    }
+  ],
+  "submissions": [
+    {
+      "id": "sub-01",
+      "student": "Nguyễn An",
+      "studentCode": "SV202601",
+      "practiceId": "pr-word-1",
+      "practiceTitle": "Định dạng văn bản hành chính & tiêu đề báo cáo",
+      "submittedAt": "2026-12-12 14:20",
+      "status": "Đã chấm",
+      "score": "9.0",
+      "feedback": "Trình bày bố cục rõ ràng, căn lề chuẩn."
+    },
+    {
+      "id": "sub-02",
+      "student": "Trần Bảo Châu",
+      "studentCode": "SV202602",
+      "practiceId": "pr-excel-1",
+      "practiceTitle": "Tính thành tiền và tổng doanh thu bằng công thức",
+      "submittedAt": "2026-12-13 09:15",
+      "status": "Chờ chấm",
+      "score": "-",
+      "feedback": ""
+    }
+  ]
+}
