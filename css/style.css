@@ -136,25 +136,3 @@ button:focus-visible,
   color: var(--color-muted);
   font-size: 0.8rem;
 }
-
-@media (max-width: 600px) {
-  .app-header {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .page-container {
-    width: min(100% - 28px, var(--content-width));
-    margin: 28px auto;
-  }
-
-  .card {
-    padding: 18px;
-  }
-
-  .app-footer {
-    flex-direction: column;
-    padding-inline: 14px;
-  }
-}

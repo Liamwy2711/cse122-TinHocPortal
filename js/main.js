@@ -1,5 +1,5 @@
-import { startRouter } from "./core/router.js";
-import { byId } from "./shared/dom.js";
+import { startRouter } from "./modules/router.js";
+import { byId } from "./modules/dom.js";
 
 const routeStatus = byId("route-status");
 
