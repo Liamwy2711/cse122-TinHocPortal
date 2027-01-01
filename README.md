@@ -38,6 +38,23 @@ Backend dùng Node.js 20.6 trở lên và OpenAI Responses API. API key chỉ đ
 
 Có thể đổi model bằng biến `OPENAI_MODEL` trong `.env`. Giá trị mặc định là `gpt-6-luna`. Tệp `.env` được Git bỏ qua; `.env.example` chỉ chứa giá trị mẫu.
 
+## Triển khai giao diện và backend cho nhiều người dùng
+
+GitHub Pages chỉ host giao diện tĩnh. Backend OpenAI cần chạy trên một dịch vụ web riêng; trình duyệt của người dùng gọi backend đó, còn API key chỉ được lưu ở biến môi trường bí mật của backend.
+
+### Backend trên Render
+
+1. Push các file `server.mjs` và `render.yaml` lên GitHub.
+2. Trong Render, tạo Blueprint từ repository này và chọn nhánh đã có backend. Blueprint tạo web service `tinhocportal-ai-api`; sau lần deploy đầu tiên, Render cấp URL `onrender.com`.
+3. Khi Render yêu cầu biến môi trường, điền `OPENAI_API_KEY` và `ALLOWED_ORIGINS`. Với GitHub Pages của repo này, origin dự kiến là `https://liamwy2711.github.io`; thêm origin Live Server nếu cần, ví dụ `http://127.0.0.1:5500,http://localhost:5500`.
+4. Đợi health check `/healthz` thành công rồi sao chép URL `onrender.com` của dịch vụ.
+
+### Giao diện trên GitHub Pages hoặc Live Server
+
+Workflow `.github/workflows/pages.yml` deploy giao diện từ `main`. Trong GitHub, mở **Settings → Pages** và chọn **GitHub Actions** làm publishing source. Sau khi có URL Render, thêm repository variable `AI_API_BASE_URL` trong **Settings → Secrets and variables → Actions → Variables** với giá trị origin backend, ví dụ `https://tinhocportal-ai-api.onrender.com` (không thêm `/api/ai/chat`). Workflow sẽ chèn URL vào artifact khi deploy; người dùng không cần cài Node.js hoặc tạo `.env`.
+
+Backend giới hạn origin CORS theo `ALLOWED_ORIGINS` và giới hạn cơ bản 20 yêu cầu mỗi 5 phút cho mỗi địa chỉ IP. Giới hạn trong bộ nhớ phù hợp bản demo một instance; nếu mở rộng nhiều instance hoặc lượng truy cập lớn, cần rate limiter dùng chung và xác thực người dùng. Gói hosting miễn phí có thể ngủ khi không hoạt động, khiến yêu cầu đầu tiên chậm hơn; dịch vụ cần luôn sẵn sàng có thể cần gói hosting không ngủ. Theo dõi quota/chi phí OpenAI ở project dùng cho backend.
+
 ## Phạm vi chức năng
 
 ### Khách

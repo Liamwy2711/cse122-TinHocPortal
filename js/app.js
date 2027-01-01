@@ -1796,7 +1796,8 @@
       if (submitButton) submitButton.disabled = true;
 
       try {
-        const response = await fetch('/api/ai/chat', {
+        const apiBaseUrl = (window.TINHOCPORTAL_CONFIG?.apiBaseUrl || '').replace(/\/$/, '');
+        const response = await fetch(`${apiBaseUrl}/api/ai/chat`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ messages: conversation.slice(-12) })
