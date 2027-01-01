@@ -362,116 +362,7 @@
   }
 
   // --- VIEWS ---
-  function dashboardView() {
-    const u = currentUser();
-    const prog = getProgress();
-    const totalLessons = allLessonsFlat().length;
-    const completedCount = prog.completedLessons.length;
-    const pct = Math.min(100, Math.round((completedCount / totalLessons) * 100));
-    const qHist = getQuizHistory();
-    const subs = getAllSubmissions();
-    const analytics = computeStudentAnalytics();
-
-    if (role === 'student') {
-      const avgQuiz = qHist.length ? (qHist.reduce((s, x) => s + x.score10, 0) / qHist.length).toFixed(1) : '8.5';
-      return `
-        <div class="welcome-row">
-          <div>
-            <span class="eyebrow">XIN CHÀO, ${esc(u.name.toUpperCase())}</span>
-            <h1 class="page-title">Hành trình kỹ năng số của bạn</h1>
-            <p class="sub-title">Lớp ${esc(u.className || 'THVP-01')} · Mã SV: ${esc(u.code)} · Tiếp tục hoàn thành các học phần chuẩn.</p>
-          </div>
-          <a href="#lesson" class="btn btn-primary">Tiếp tục học bài →</a>
-        </div>
-        <div class="stats-grid">
-          <div class="stat-card"><div class="stat-top"><span>Tiến độ chương trình</span><div class="stat-icon">📘</div></div><div class="stat-value">${pct}%</div><div class="stat-foot">${completedCount}/${totalLessons} bài giảng hoàn thành</div></div>
-          <div class="stat-card"><div class="stat-top"><span>Điểm tích lũy XP</span><div class="stat-icon">✦</div></div><div class="stat-value">${prog.xp}</div><div class="stat-foot">Cấp độ ${Math.floor(prog.xp / 100) + 1} · Học tập tích cực</div></div>
-          <div class="stat-card"><div class="stat-top"><span>Điểm trắc nghiệm TB</span><div class="stat-icon">🎯</div></div><div class="stat-value">${avgQuiz}</div><div class="stat-foot">${qHist.length} lượt làm bài kiểm tra</div></div>
-          <div class="stat-card"><div class="stat-top"><span>Bài thực hành</span><div class="stat-icon">⌘</div></div><div class="stat-value">${subs.length}</div><div class="stat-foot">${subs.filter(s => s.status === 'Đã chấm').length} bài đã có điểm</div></div>
-        </div>
-        <div class="dashboard-grid">
-          <div class="panel">
-            <div class="panel-head"><h3>Tiến độ 8 học phần Tin học</h3><a href="#courses">Xem tất cả →</a></div>
-            ${TINHOC_DATA.courses.map(c => {
-              const cLessons = c.modules.flatMap(m => m.lessons);
-              const done = cLessons.filter(l => prog.completedLessons.includes(l.id)).length;
-              const cp = Math.round((done / cLessons.length) * 100);
-              return `
-                <div class="course-row">
-                  <div class="course-icon">${c.icon}</div>
-                  <div class="course-info">
-                    <b>${esc(c.code)} · ${esc(c.title)}</b>
-                    <small>${done}/${cLessons.length} bài học · ${esc(c.description)}</small>
-                    <progress class="native-progress" max="100" value="${cp}" aria-label="Tiến độ học phần"></progress>
-                  </div>
-                  <div class="course-percent">${cp}%</div>
-                </div>`;
-            }).join('')}
-          </div>
-          <div>
-            <div class="panel">
-              <div class="panel-head"><h3>Lối tắt học nhanh</h3></div>
-              <div class="quick-grid dashboard-quick">
-                <a class="quick-card quick-card-link" href="#flashcards"><div class="quick-icon">🗂️</div><b>Flashcard</b><p>Ôn khái niệm & phím tắt</p><span class="quick-arrow">→</span></a>
-                <a class="quick-card quick-card-link" href="#quiz"><div class="quick-icon">✅</div><b>Trắc nghiệm</b><p>Bộ 10 câu ngẫu nhiên</p><span class="quick-arrow">→</span></a>
-                <a class="quick-card quick-card-link" href="#practice"><div class="quick-icon">⌘</div><b>Phòng Lab</b><p>Word · Excel · Slides</p><span class="quick-arrow">→</span></a>
-                <a class="quick-card quick-card-link" href="#help"><div class="quick-icon">💾</div><b>Sao lưu dữ liệu</b><p>Xuất/Nhập tiến độ JSON</p><span class="quick-arrow">→</span></a>
-              </div>
-            </div>
-            <div class="panel">
-              <div class="panel-head"><h3>Lịch sử trắc nghiệm gần đây</h3></div>
-              ${qHist.length ? qHist.slice(0, 4).map(h => `
-                <div class="history-item">
-                  <div class="history-mark">✓</div>
-                  <div class="history-copy"><b>${esc(h.courseTitle)}</b><small>${esc(h.date)} · Đúng ${h.correct}/${h.total} câu</small></div>
-                  <span class="role-chip">${h.score10} đ</span>
-                </div>`).join('') : '<p class="muted compact-note">Chưa có lượt thi nào. Hãy thử sức ở mục Trắc nghiệm chương!</p>'}
-            </div>
-          </div>
-        </div>`;
-    }
-
-    // Teacher or Admin Dashboard
-    const avgClassScore = analytics.length ? (analytics.reduce((s, a) => s + a.avgScore, 0) / analytics.length).toFixed(1) : '0.0';
-    const pendingSubs = subs.filter(s => s.status !== 'Đã chấm').length;
-    const supportCount = analytics.filter(a => a.needSupport).length;
-    return `
-      <div class="welcome-row">
-        <div>
-          <span class="eyebrow">${esc(u.roleLabel.toUpperCase())}</span>
-          <h1 class="page-title">${role === 'teacher' ? 'Bảng điều khiển giảng dạy' : 'Trung tâm quản trị TinHocPortal 4.0'}</h1>
-          <p class="sub-title">Theo dõi tiến độ thực tế của sinh viên, chấm bài thực hành và quản lý dữ liệu học tập.</p>
-        </div>
-        <a href="${role === 'teacher' ? '#submissions' : '#people'}" class="btn btn-primary">${role === 'teacher' ? 'Chấm bài nộp →' : 'Quản lý tài khoản →'}</a>
-      </div>
-      <div class="stats-grid">
-        <div class="stat-card"><div class="stat-top"><span>Tổng sinh viên</span><div class="stat-icon">👥</div></div><div class="stat-value">${analytics.length}</div><div class="stat-foot">Dữ liệu đồng bộ trực tiếp</div></div>
-        <div class="stat-card"><div class="stat-top"><span>Điểm năng lực TB</span><div class="stat-icon">📈</div></div><div class="stat-value">${avgClassScore}</div><div class="stat-foot">Tính từ quiz & bài thực hành</div></div>
-        <div class="stat-card"><div class="stat-top"><span>Bài chờ chấm</span><div class="stat-icon">📝</div></div><div class="stat-value">${pendingSubs}</div><div class="stat-foot">Tổng ${subs.length} bài đã nộp</div></div>
-        <div class="stat-card"><div class="stat-top"><span>Cần hỗ trợ thêm</span><div class="stat-icon">⚠️</div></div><div class="stat-value">${supportCount}</div><div class="stat-foot">Tiến độ &lt; 50% hoặc điểm &lt; 6.5</div></div>
-      </div>
-      <div class="dashboard-grid">
-        <div class="panel">
-          <div class="panel-head"><h3>Phân bổ năng lực sinh viên theo lớp</h3><a href="#analysis">Chi tiết phân tích →</a></div>
-          <div class="bar-chart">
-            ${analytics.map(a => `
-              <div class="bar-col">
-                <b>${a.avgScore}đ</b>
-                <div class="bar-track"><i class="height-${Math.min(100, Math.ceil(a.avgScore * 10 / 10) * 10)}"></i></div>
-                <small>${esc(a.name.split(' ').slice(-2).join(' '))}</small>
-              </div>`).join('')}
-          </div>
-        </div>
-        <div class="panel">
-          <div class="panel-head"><h3>Hoạt động hệ thống mới nhất</h3><a href="${role === 'admin' ? '#logs' : '#submissions'}">Xem thêm →</a></div>
-          ${getLogs().slice(0, 5).map(l => `
-            <div class="activity">
-              <span class="activity-dot"></span>
-              <div><b>${esc(l.action)}</b><small>${esc(l.user)} (${esc(l.role)}) · ${esc(l.time)}</small></div>
-            </div>`).join('')}
-        </div>
-      </div>`;
-  }
+  function dashboardView() { return renderRolePage(role, 'dashboard'); }
 
   function coursesView() {
     const prog = getProgress();
@@ -856,61 +747,9 @@
       </div>`;
   }
 
-  function assignmentsView() {
-    const practices = getPractices();
-    return `
-      <div class="welcome-row">
-        <div>
-          <span class="eyebrow">GIẢNG VIÊN</span>
-          <h1 class="page-title">Giao bài thực hành mới</h1>
-          <p class="sub-title">Tạo đề bài thực hành mới để sinh viên luyện tập trên cổng học tập.</p>
-        </div>
-      </div>
-      <div class="panel">
-        <h3>Tạo bài thực hành</h3>
-        <form id="createPracticeForm" class="form-grid top-gap">
-          <div class="field"><label>Tên bài thực hành</label><input name="title" required placeholder="Ví dụ: Lập bảng thống kê điểm bằng hàm IF và COUNTIF"></div>
-          <div class="field"><label>Công cụ phần mềm</label><select name="tool"><option>Word</option><option>Excel</option><option>PowerPoint</option></select></div>
-          <div class="field full"><label>Mô tả yêu cầu chi tiết</label><textarea name="description" required placeholder="Nhập hướng dẫn các bước thực hiện cho sinh viên..."></textarea></div>
-          <div class="field full"><button type="submit" class="btn btn-primary fit-content">+ Đăng bài thực hành</button></div>
-        </form>
-      </div>
-      <div class="panel">
-        <h3>Danh sách bài thực hành hiện có (${practices.length})</h3>
-        <div class="mini-grid top-gap">
-          ${practices.map(p => `
-            <div class="mini-card">
-              <span class="tag">${esc(p.tool)} · ${esc(p.level || 'Cơ bản')}</span>
-              <b class="block-top-small">${esc(p.title)}</b>
-              <p>${esc(p.description)}</p>
-            </div>`).join('')}
-        </div>
-      </div>`;
-  }
+  function assignmentsView() { return renderRolePage('teacher', 'assignments'); }
 
-  function lessonsAdminView() {
-    return `
-      <div class="welcome-row">
-        <div>
-          <span class="eyebrow">BIÊN SOẠN HỌC LIỆU</span>
-          <h1 class="page-title">Soạn giáo án & Bài giảng bổ sung</h1>
-          <p class="sub-title">Thêm bài giảng mới trực tiếp vào một học phần hiện có.</p>
-        </div>
-      </div>
-      <div class="panel">
-        <form id="createLessonForm" class="form-grid">
-          <div class="field"><label>Thuộc học phần</label>
-            <select name="courseId">
-              ${TINHOC_DATA.courses.map(c => `<option value="${esc(c.id)}">${esc(c.code)} – ${esc(c.title)}</option>`).join('')}
-            </select>
-          </div>
-          <div class="field"><label>Tiêu đề bài giảng mới</label><input name="title" required placeholder="Ví dụ: Ứng dụng PivotTable phân tích dữ liệu"></div>
-          <div class="field full"><label>Mục tiêu bài học</label><input name="objectives" required placeholder="Nắm được cách tạo bảng tổng hợp nhanh từ dữ liệu lớn"></div>
-          <div class="field full"><label>Nội dung chính</label><textarea name="content" required placeholder="Nhập nội dung kiến thức trọng tâm..."></textarea></div>
-          <div class="field full"><button type="submit" class="btn btn-primary fit-content">+ Thêm vào chương trình</button></div>
-        </form>
-      </div>`;
-  }
+  function lessonsAdminView() { return renderRolePage('teacher', 'lessons'); }
 
   function analysisView() {
     const analytics = computeStudentAnalytics();
@@ -945,109 +784,11 @@
       </div>`;
   }
 
-  function achievementsView() {
-    const prog = getProgress();
-    const cp = getChapterPass();
-    const qHist = getQuizHistory();
-    const passedChaptersCount = Object.values(cp).filter(x => x && x.passed).length;
+  function achievementsView() { return renderRolePage('student', 'achievements'); }
 
-    const badges = [
-      { icon: '🌱', title: 'Khởi hành kỹ năng số', desc: 'Hoàn thành bài giảng đầu tiên trên hệ thống', unlocked: prog.completedLessons.length >= 1 },
-      { icon: '🏅', title: 'Chinh phục chương', desc: 'Vượt qua ít nhất 1 bài kiểm tra mở khóa chương', unlocked: passedChaptersCount > 0 },
-      { icon: '🎯', title: 'Chuyên gia trắc nghiệm', desc: 'Đạt từ 8.0 điểm trở lên trong một bài thi trắc nghiệm', unlocked: qHist.some(q => q.score10 >= 8) },
-      { icon: '⚡', title: 'Học giả tích cực (300+ XP)', desc: 'Tích lũy tối thiểu 300 điểm kinh nghiệm học tập', unlocked: prog.xp >= 300 }
-    ];
+  function peopleView(filterText = '') { return renderRolePage('admin', 'people', { filterText }); }
 
-    return `
-      <div class="welcome-row">
-        <div>
-          <span class="eyebrow">THÀNH TÍCH CÁ NHÂN</span>
-          <h1 class="page-title">Huy hiệu & Điểm kinh nghiệm</h1>
-          <p class="sub-title">Tổng điểm hiện tại: <b>${prog.xp} XP</b> · Đã mở khóa <b>${passedChaptersCount}</b> chương học.</p>
-        </div>
-      </div>
-      <div class="panel">
-        ${badges.map(b => `
-          <div class="achievement">
-            <div class="achievement-icon ${b.unlocked ? '' : 'achievement-locked'}">${b.icon}</div>
-            <div class="flex-fill">
-              <b>${esc(b.title)}</b>
-              <small>${esc(b.desc)}</small>
-            </div>
-            <span class="status ${b.unlocked ? '' : 'neutral'}">${b.unlocked ? 'Đã đạt được' : 'Chưa mở khóa'}</span>
-          </div>`).join('')}
-      </div>`;
-  }
-
-  function peopleView(filterText = '') {
-    const users = getUsers();
-    const q = filterText.trim().toLowerCase();
-    const filtered = users.filter(u => !q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q) || u.code.toLowerCase().includes(q));
-
-    return `
-      <div class="welcome-row">
-        <div>
-          <span class="eyebrow">QUẢN TRỊ TÀI KHOẢN</span>
-          <h1 class="page-title">Danh sách người dùng hệ thống</h1>
-          <p class="sub-title">Quản lý tài khoản sinh viên, giảng viên và quản trị viên theo mã định danh duy nhất.</p>
-        </div>
-        <button class="btn btn-primary" id="openAddUserModalBtn">+ Thêm tài khoản</button>
-      </div>
-      <div class="toolbar">
-        <input id="userSearchInput" class="search-box" placeholder="Tìm theo tên, email hoặc mã số..." value="${esc(filterText)}">
-      </div>
-      <div class="panel">
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Mã số</th><th>Họ và tên</th><th>Email</th><th>Vai trò</th><th>Lớp / Đơn vị</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
-            <tbody>
-              ${filtered.map(u => `
-                <tr>
-                  <td><b>${esc(u.code)}</b></td>
-                  <td>${esc(u.name)}</td>
-                  <td>${esc(u.email)}</td>
-                  <td>${u.role === 'student' ? 'Sinh viên' : u.role === 'teacher' ? 'Giảng viên' : 'Quản trị viên'}</td>
-                  <td>${esc(u.className || '-')}</td>
-                  <td><span class="status ${u.status === 'Hoạt động' ? '' : 'pending'}">${esc(u.status)}</span></td>
-                  <td class="inline-actions">
-                    <button class="small-btn" data-toggle-user-id="${esc(u.id)}">Đổi trạng thái</button>
-                    <button class="small-btn danger-btn" data-delete-user-id="${esc(u.id)}">Xóa</button>
-                  </td>
-                </tr>`).join('')}
-            </tbody>
-          </table>
-        </div>
-      </div>`;
-  }
-
-  function logsView() {
-    const logs = getLogs();
-    return `
-      <div class="welcome-row">
-        <div>
-          <span class="eyebrow">GIÁM SÁT HỆ THỐNG</span>
-          <h1 class="page-title">Nhật ký thao tác & Hoạt động</h1>
-          <p class="sub-title">Ghi nhận các thay đổi dữ liệu và tương tác quan trọng trên TinHocPortal 4.0.</p>
-        </div>
-      </div>
-      <div class="panel">
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Thời gian</th><th>Người thực hiện</th><th>Vai trò</th><th>Hành động</th><th>Kết quả</th></tr></thead>
-            <tbody>
-              ${logs.map(l => `
-                <tr>
-                  <td>${esc(l.time)}</td>
-                  <td><b>${esc(l.user)}</b></td>
-                  <td>${esc(l.role)}</td>
-                  <td>${esc(l.action)}</td>
-                  <td><span class="status">${esc(l.status)}</span></td>
-                </tr>`).join('')}
-            </tbody>
-          </table>
-        </div>
-      </div>`;
-  }
+  function logsView() { return renderRolePage('admin', 'logs'); }
 
   function helpView() {
     return `
@@ -1080,6 +821,16 @@
       </div>`;
   }
 
+  function renderRolePage(roleName, pageName, extra = {}) {
+    const renderer = window.TP_ROLE_PAGES?.[roleName]?.[pageName];
+    if (!renderer) return '<section class="panel error-state" role="alert">Không tải được màn hình. Hãy tải lại trang hoặc báo người phụ trách vai trò.</section>';
+    return renderer({
+      esc, currentUser, getCurrentUser: currentUser, getProgress, getChapterPass, getQuizHistory,
+      getPractices, getUsers, getLogs, getAllSubmissions, allLessonsFlat,
+      computeStudentAnalytics, TINHOC_DATA, ...extra
+    });
+  }
+
   function renderPage() {
     const rawHash = (location.hash || '#dashboard').replace('#', '').split('?')[0];
     const meta = PAGE_META[rawHash];
@@ -1106,6 +857,7 @@
       help: helpView
     };
 
+    app.dataset.role = role;
     app.innerHTML = (views[route] || dashboardView)();
     bindPageEvents(route);
   }

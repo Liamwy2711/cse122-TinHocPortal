@@ -1,24 +1,13 @@
 # Danh mục màn hình SPA
 
-TinHocPortal hiện dùng một app shell ở `index.html`; các màn hình được render theo hash route trong `js/app.js`. Các vai trò dùng chung route khi nội dung giống nhau, còn điều hướng được lọc theo quyền trong `PAGE_META` và `NAV_MENUS`.
+Mỗi thành viên sở hữu module view và stylesheet riêng theo vai trò. `index.html` nạp các module vai trò trước `js/app.js`; app giữ router, xác thực, app shell và event binding dùng chung. Renderer nhận helper/data qua context để không truy cập trực tiếp state nội bộ của app.
 
-| Route | Màn hình | Vai trò |
-| --- | --- | --- |
-| `dashboard` | Tổng quan | Sinh viên, Giảng viên, Admin |
-| `courses` | Danh sách học phần | Sinh viên, Giảng viên, Admin |
-| `lesson` | Bài giảng chi tiết | Sinh viên, Giảng viên, Admin |
-| `flashcards` | Flashcard ôn tập | Sinh viên, Giảng viên |
-| `quiz` | Trắc nghiệm kiến thức | Sinh viên, Giảng viên |
-| `practice` | Phòng thực hành Word, Excel, PowerPoint | Sinh viên, Giảng viên |
-| `submissions` | Bài nộp và chấm điểm | Sinh viên, Giảng viên |
-| `assignments` | Quản lý bài tập | Giảng viên |
-| `lessonsAdmin` | Soạn giáo án và học liệu | Giảng viên |
-| `analysis` | Phân tích năng lực | Giảng viên, Admin |
-| `achievements` | Thành tích và huy hiệu | Sinh viên |
-| `people` | Quản lý người dùng | Admin |
-| `logs` | Nhật ký hệ thống | Admin |
-| `help` | Hướng dẫn và sao lưu | Tất cả vai trò đã đăng nhập |
+| Vai trò | Module view | Stylesheet | Route đã tách |
+| --- | --- | --- | --- |
+| Sinh viên | `pages/student.js` | `css/pages/student.css` | `dashboard`, `achievements` |
+| Giảng viên | `pages/teacher.js` | `css/pages/teacher.css` | `dashboard`, `assignments`, `lessonsAdmin` |
+| Admin | `pages/admin.js` | `css/pages/admin.css` | `dashboard`, `people`, `logs` |
 
-Trạng thái màn hình được kiểm kê trong [`docs/screen-list.md`](../docs/screen-list.md). Các mẫu loading, empty và error được hiển thị tại điểm tương tác liên quan; AI chat có trạng thái chờ và lỗi, còn danh sách bài nộp/lịch sử có trạng thái rỗng.
+Các route `courses`, `lesson`, `flashcards`, `quiz`, `practice`, `submissions`, `analysis` và `help` vẫn dùng chung hoặc phân nhánh theo quyền trong `js/app.js`. Khi chuyển thêm view sang module vai trò, giữ nguyên các ID/selector mà event binding đang dùng, hoặc cập nhật event binding cùng lượt qua người tích hợp.
 
-CSS nền tảng nằm trong `css/style.css`; breakpoint và điều chỉnh màn hình nhỏ nằm trong `css/responsive.css`. Không tạo HTML trùng lặp cho từng vai trò vì các route dùng chung app shell SPA.
+Chi tiết kiểm kê toàn bộ màn hình và trạng thái nằm trong [`docs/screen-list.md`](../docs/screen-list.md). Tên người phụ trách và deadline chưa được cung cấp nên để nhóm tự bổ sung tại [`docs/team-assignment.md`](../docs/team-assignment.md).
