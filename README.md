@@ -27,6 +27,17 @@ TinHocPortal là nguyên mẫu web frontend nhiều vai trò dành cho môn Tin 
 - **Minh chứng:** OBS cho video giải thích và thao tác lại sản phẩm.
 - **AI:** tùy chọn mở rộng, không phải chức năng bắt buộc của MVP.
 
+## Chạy backend OpenAI cục bộ
+
+Backend dùng Node.js 20.6 trở lên và OpenAI Responses API. API key chỉ được đọc từ biến môi trường phía máy chủ, không đặt trong mã trình duyệt.
+
+1. Sao chép `.env.example` thành `.env`.
+2. Điền API key OpenAI của bạn vào `OPENAI_API_KEY` trong `.env`. Không commit hoặc chia sẻ tệp này.
+3. Chạy `node --env-file=.env server.mjs`.
+4. Mở `http://127.0.0.1:3000` trong trình duyệt.
+
+Có thể đổi model bằng biến `OPENAI_MODEL` trong `.env`. Giá trị mặc định là `gpt-6-luna`. Tệp `.env` được Git bỏ qua; `.env.example` chỉ chứa giá trị mẫu.
+
 ## Phạm vi chức năng
 
 ### Khách
