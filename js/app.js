@@ -95,8 +95,8 @@
   // Unified Route & Navigation Map (fixes missing 'courses', 'assignments', 'activityLogs' routes)
   const PAGE_META = {
     dashboard: { label: 'Tổng quan', roles: ['student', 'teacher', 'admin'] },
-    courses: { label: 'Danh sách học phần', roles: ['student', 'teacher', 'admin'] },
-    lesson: { label: 'Bài giảng chi tiết', roles: ['student', 'teacher', 'admin'] },
+    courses: { label: 'Bài giảng', roles: ['student', 'teacher', 'admin'] },
+    lesson: { label: 'Bài giảng', roles: ['student', 'teacher', 'admin'] },
     flashcards: { label: 'Flashcard ôn tập', roles: ['student', 'teacher'] },
     quiz: { label: 'Trắc nghiệm kiến thức', roles: ['student', 'teacher'] },
     practice: { label: 'Phòng thực hành', roles: ['student', 'teacher'] },
@@ -114,8 +114,7 @@
     student: [
       { caption: 'HỌC TẬP', items: [
         { route: 'dashboard', icon: '⊞', text: 'Tổng quan học tập' },
-        { route: 'courses', icon: '📚', text: '8 Học phần chuẩn' },
-        { route: 'lesson', icon: '📖', text: 'Bài giảng & Mở khóa' },
+        { route: 'courses', icon: '📚', text: 'Bài giảng' },
         { route: 'flashcards', icon: '🗂️', text: 'Flashcard ghi nhớ' }
       ]},
       { caption: 'LUYỆN TẬP & ĐÁNH GIÁ', items: [
@@ -128,7 +127,7 @@
     teacher: [
       { caption: 'GIẢNG DẠY', items: [
         { route: 'dashboard', icon: '⊞', text: 'Bảng điều khiển GV' },
-        { route: 'courses', icon: '📚', text: 'Chương trình 8 học phần' },
+        { route: 'courses', icon: '📚', text: 'Bài giảng' },
         { route: 'lessonsAdmin', icon: '✍️', text: 'Soạn giáo án' },
         { route: 'assignments', icon: '🧩', text: 'Giao bài thực hành' }
       ]},
@@ -144,7 +143,7 @@
         { route: 'people', icon: '👥', text: 'Tài khoản & Phân quyền' },
         { route: 'analysis', icon: '📈', text: 'Báo cáo học tập toàn trường' },
         { route: 'logs', icon: '🛡️', text: 'Nhật ký hoạt động' },
-        { route: 'courses', icon: '📚', text: 'Danh mục học phần' }
+        { route: 'courses', icon: '📚', text: 'Danh mục chương' }
       ]}
     ]
   };
@@ -370,8 +369,8 @@
       <div class="welcome-row">
         <div>
           <span class="eyebrow">CHƯƠNG TRÌNH CHUẨN</span>
-          <h1 class="page-title">8 Học phần Tin học đại cương</h1>
-          <p class="sub-title">Chọn một học phần để vào bài giảng, ôn tập Flashcard hoặc làm bài trắc nghiệm.</p>
+          <h1 class="page-title">8 chương Tin học đại cương</h1>
+          <p class="sub-title">Mỗi chương gồm các bài học có giải thích, ví dụ và hoạt động vận dụng. Chọn chương để bắt đầu học hoặc ôn tập.</p>
         </div>
       </div>
       <div class="course-grid">
@@ -385,7 +384,7 @@
               <div class="course-body">
                 <h3>${esc(c.title)}</h3>
                 <p>${esc(c.description)}</p>
-                <div class="meta-row"><span>${c.modules.length} chương · ${lessons.length} bài</span><b>${pct}%</b></div>
+                <div class="meta-row"><span>${c.modules.length} bài · ${lessons.length} chủ đề học</span><b>${pct}%</b></div>
                 <progress class="native-progress progress-spaced" max="100" value="${pct}" aria-label="Tiến độ bộ thẻ"></progress>
                 <div class="chip-wrap">
                   <button class="btn btn-primary" data-open-course="${esc(c.id)}">Vào học →</button>
@@ -394,7 +393,12 @@
               </div>
             </article>`;
         }).join('')}
-      </div>`;
+      </div>
+      <section class="panel curriculum-bibliography">
+        <h2>Tài liệu tham khảo</h2>
+        <p class="muted">Nguồn học thuật dùng để xây dựng và đối chiếu nội dung các chương.</p>
+        <ol>${CURRICULUM_REFERENCES.map(ref => `<li><a href="${esc(ref.url)}" target="_blank" rel="noopener noreferrer">${esc(ref.title)} ↗</a></li>`).join('')}</ol>
+      </section>`;
   }
 
   function lessonView() {
@@ -427,7 +431,7 @@
         <select id="courseSelect" class="control course-select">
           ${TINHOC_DATA.courses.map(c => `<option value="${esc(c.id)}" ${c.id === course.id ? 'selected' : ''}>${esc(c.code)} – ${esc(c.title)}</option>`).join('')}
         </select>
-        <a href="#flashcards" class="btn btn-light">🗂️ Ôn Flashcard học phần</a>
+        <a href="#flashcards" class="btn btn-light">🗂️ Ôn Flashcard chương</a>
         <a href="#quiz" class="btn btn-outline">✅ Thi thử 10 câu</a>
       </div>
       <div class="lesson-layout">
@@ -437,7 +441,7 @@
             const modOpen = isModuleUnlocked(course, mIdx);
             const passed = Boolean(cp[m.id]?.passed);
             return `
-              <div class="module-title">${modOpen ? (passed ? '✅' : '📂') : '🔒'} ${esc(m.title)}</div>
+              <div class="module-title">${modOpen ? (passed ? '✅' : '📂') : '🔒'} ${esc(m.title.replace(/^Chương\s+(\d+)\s*:/i, 'Bài $1:'))}</div>
               ${m.lessons.map(l => {
                 const done = prog.completedLessons.includes(l.id);
                 return `<div class="lesson-link ${l.id === activeLesson.id ? 'active' : ''} ${!modOpen ? 'locked' : ''}" data-lesson-id="${esc(l.id)}">${done ? '✓ ' : '• '}${esc(l.title)}</div>`;
@@ -448,15 +452,15 @@
           ${!unlocked ? `
             <div class="locked-chapter">
               <div class="gate-art"><span>🔒</span></div>
-              <h2>Chương này đang tạm khóa</h2>
-              <p>Để mở khóa <b>${esc(activeMod.title)}</b>, bạn cần hoàn thành bài kiểm tra nhanh cuối chương trước đó (đạt tối thiểu 2/3 câu đúng).</p>
-              <button class="btn btn-primary" id="jumpPrevModBtn">Quay lại chương trước →</button>
+              <h2>Bài học này chưa mở</h2>
+              <p>Để tiếp tục với <b>${esc(activeMod.title.replace(/^Chương\s+(\d+)\s*:/i, 'Bài $1:'))}</b>, hãy hoàn thành bài kiểm tra của bài trước với ít nhất 2/3 câu đúng.</p>
+              <button class="btn btn-primary" id="jumpPrevModBtn">Quay lại bài trước →</button>
             </div>
           ` : `
             <div class="lesson-hero-art">
               <div class="lesson-hero-icon">${course.icon}</div>
               <div>
-                <span class="tag">${esc(course.code)} · ${esc(activeMod.title)}</span>
+                <span class="tag">${esc(course.code)} · ${esc(activeMod.title.replace(/^Chương\s+(\d+)\s*:/i, 'Bài $1:'))}</span>
                 <h2>${esc(activeLesson.title)}</h2>
                 <p>Thời lượng ước tính: ${esc(activeLesson.duration)} · Trạng thái: ${isCompleted ? 'Đã hoàn thành (+XP)' : 'Đang học'}</p>
               </div>
@@ -466,6 +470,10 @@
               <h3><span>🎯</span> Mục tiêu bài học</h3>
               <div class="objective-card">${esc(activeLesson.objectives)}</div>
             </div>
+            <section class="lesson-section module-learning-guide">
+              <h3><span>🧭</span> Mạch kiến thức của ${esc(activeMod.title.replace(/^Chương\s+(\d+)\s*:/i, 'Bài $1:'))}</h3>
+              <p>${esc(CURRICULUM_MODULE_GUIDES[activeMod.id] || 'Bài học kết nối các khái niệm và hoạt động thực hành. Hãy theo dõi mục tiêu, xem ví dụ, thực hiện bài vận dụng và tự kiểm tra kết quả.')}</p>
+            </section>
             <div class="lesson-section">
               <h3><span>📘</span> Nội dung kiến thức trọng tâm</h3>
               ${activeLesson.content.map(p => `<p>${esc(p)}</p>`).join('')}
@@ -474,6 +482,17 @@
               <h3><span>💡</span> Ví dụ thực tiễn</h3>
               <div class="example-rich">
                 <div class="example-label">TÌNH HUỐNG ÁP DỤNG</div>
+            ${lessonContent ? `
+              <section class="lesson-section lesson-deep-dive">
+                <h3><span>📖</span> Tổng quan</h3>
+                <div class="lesson-lecture">${fullLecture.split(/\n\s*\n/).map(paragraph => `<p>${esc(paragraph)}</p>`).join('')}</div>
+                <div class="deep-dive-guide">
+                  <h4>Liên hệ với mục tiêu bài học</h4>
+                  <p>Hãy dùng khái niệm vừa học để giải thích mục tiêu: ${esc(activeLesson.objectives)}. Khi áp dụng, nêu rõ dữ liệu hoặc tình huống đầu vào, thao tác đã chọn, kết quả mong đợi và cách kiểm tra kết quả đó.</p>
+                  <h4>Điểm cần tự kiểm tra</h4>
+                  <ul><li>Bạn có thể diễn đạt khái niệm bằng lời của mình và phân biệt nó với khái niệm gần giống không?</li><li>Ví dụ có đủ dữ kiện để người khác làm lại và kiểm tra kết luận không?</li><li>Bạn đã xem xét giới hạn, quyền riêng tư hoặc khả năng sai lệch liên quan đến thao tác này chưa?</li></ul>
+                </div>
+              </section>` : '<section class="lesson-section error-state" role="alert">Nội dung bài học này đang được bổ sung.</section>'}
                 <p>${esc(activeLesson.example)}</p>
               </div>
             </div>
@@ -487,14 +506,15 @@
               <button class="btn ${isCompleted ? 'btn-outline' : 'btn-primary'}" id="completeLessonBtn">
                 ${isCompleted ? '✓ Đã hoàn thành bài này' : 'Đánh dấu hoàn thành (+30 XP)'}
               </button>
+            ${lessonContent ? `<div class="example-rich lesson-application"><div class="example-label">BÀI VẬN DỤNG</div><p>${esc(lessonContent.activity)}</p><p>Ghi lại cách làm, kết quả quan sát được và một điều cần kiểm tra thêm. Nếu kết quả khác dự kiến, hãy quay lại dữ kiện đầu vào và thử thay đổi từng yếu tố một.</p></div>` : ''}
               <button class="btn btn-light" id="nextLessonBtn">Bài tiếp theo →</button>
             </div>
             <div class="chapter-gate ${modPassed ? 'passed' : ''}">
               <div class="gate-head">
                 <div>
-                  <span class="tag ${modPassed ? 'green' : 'orange'}">${modPassed ? 'ĐÃ MỞ KHÓA CHƯƠNG TIẾP THEO' : 'KIỂM TRA QUA CHƯƠNG'}</span>
-                  <h3>Thử thách cuối ${esc(activeMod.title)}</h3>
-                  <p>Trả lời đúng ít nhất <b>2/3 câu hỏi</b> để mở khóa chương tiếp theo.</p>
+                  <span class="tag ${modPassed ? 'green' : 'orange'}">${modPassed ? 'ĐÃ HOÀN THÀNH BÀI' : 'KIỂM TRA HOÀN THÀNH BÀI'}</span>
+                  <h3>Ôn tập cuối ${esc(activeMod.title.replace(/^Chương\s+(\d+)\s*:/i, 'Bài $1:'))}</h3>
+                  <p>Trả lời đúng ít nhất <b>2/3 câu hỏi</b> để hoàn thành bài và tiếp tục sang bài kế tiếp.</p>
                 </div>
                 <div class="gate-score">${cp[activeMod.id]?.score ?? 0}/3<small>Điểm</small></div>
               </div>
@@ -537,7 +557,7 @@
       </div>
       <div class="flash-toolbar">
         <div class="field">
-          <label>Chọn học phần ôn tập</label>
+          <label>Chọn chương ôn tập</label>
           <select id="flashCourseSelect">
             ${TINHOC_DATA.courses.map(c => `<option value="${esc(c.id)}" ${c.id === course.id ? 'selected' : ''}>${esc(c.code)} – ${esc(c.title)}</option>`).join('')}
           </select>
@@ -592,7 +612,7 @@
       <div class="welcome-row">
         <div>
           <span class="eyebrow">ĐÁNH GIÁ KIẾN THỨC</span>
-          <h1 class="page-title">Trắc nghiệm theo học phần</h1>
+          <h1 class="page-title">Trắc nghiệm theo chương</h1>
           <p class="sub-title">Hệ thống chọn ngẫu nhiên 10 câu hỏi và chấm điểm tự động kèm giải thích.</p>
         </div>
       </div>
@@ -781,7 +801,8 @@
             </tbody>
           </table>
         </div>
-      </div>`;
+      </div>
+      `;
   }
 
   function achievementsView() { return renderRolePage('student', 'achievements'); }
@@ -813,10 +834,10 @@
       <div class="panel">
         <h3>Quy trình học tập khuyến nghị</h3>
         <ul class="help-list">
-          <li><b>Bước 1:</b> Đọc bài giảng theo từng chương và làm bài kiểm tra 3 câu cuối chương (đạt từ 2/3 câu) để mở khóa chương tiếp theo.</li>
+          <li><b>Bước 1:</b> Học lần lượt các chủ đề trong từng bài, sau đó làm bài kiểm tra cuối bài (đạt từ 2/3 câu) để tiếp tục.</li>
           <li><b>Bước 2:</b> Dùng tính năng <b>Flashcard</b> để ghi nhớ phím tắt và cú pháp hàm Excel.</li>
           <li><b>Bước 3:</b> Luyện tập trực tiếp tại <b>Phòng Lab Word · Excel · PowerPoint</b> và nộp bài cho giảng viên chấm điểm.</li>
-          <li><b>Bước 4:</b> Làm bài <b>Trắc nghiệm 10 câu</b> để đánh giá năng lực tổng hợp của từng học phần.</li>
+          <li><b>Bước 4:</b> Làm bài <b>Trắc nghiệm 10 câu</b> để đánh giá năng lực tổng hợp của từng chương.</li>
         </ul>
       </div>`;
   }
@@ -891,7 +912,7 @@
     $$('[data-lesson-id]').forEach(el => {
       el.addEventListener('click', () => {
         if (el.classList.contains('locked')) {
-          toast('Vui lòng vượt qua bài kiểm tra cuối chương trước để mở khóa!');
+          toast('Hãy hoàn thành bài kiểm tra cuối bài trước để tiếp tục.');
           return;
         }
         selectedLessonId = el.dataset.lessonId;
@@ -926,7 +947,7 @@
       if (idx >= 0 && idx < flat.length - 1) {
         const next = flat[idx + 1];
         if (!isModuleUnlocked(next.course, next.moduleIndex)) {
-          toast('Hãy hoàn thành bài kiểm tra cuối chương bên dưới để mở khóa chương tiếp theo!');
+        toast('Hãy hoàn thành bài kiểm tra cuối bài bên dưới để tiếp tục.');
           return;
         }
         selectedCourseId = next.course.id;
@@ -955,10 +976,10 @@
         const prog = getProgress();
         prog.xp += 40;
         saveProgress(prog);
-        addLog(`Mở khóa chương sau ${modId} (${score}/3 câu)`);
-        toast(`Chúc mừng! Bạn đạt ${score}/3 câu và đã mở khóa chương tiếp theo (+40 XP).`);
+        addLog(`Hoàn thành bài ${modId} (${score}/3 câu)`);
+        toast(`Chúc mừng! Bạn đạt ${score}/3 câu và đã hoàn thành bài (+40 XP).`);
       } else {
-        toast(`Bạn đạt ${score}/3 câu. Cần tối thiểu 2/3 câu đúng để mở khóa chương tiếp theo.`);
+        toast(`Bạn đạt ${score}/3 câu. Cần ít nhất 2/3 câu đúng để hoàn thành bài.`);
       }
       renderPage();
     });
