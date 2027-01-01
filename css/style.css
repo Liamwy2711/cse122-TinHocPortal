@@ -87,3 +87,6 @@
 .bar-track i.height-0{height:0}.bar-track i.height-10{height:10%}.bar-track i.height-20{height:20%}.bar-track i.height-30{height:30%}.bar-track i.height-40{height:40%}.bar-track i.height-50{height:50%}.bar-track i.height-60{height:60%}.bar-track i.height-70{height:70%}.bar-track i.height-80{height:80%}.bar-track i.height-90{height:90%}.bar-track i.height-100{height:100%}
 
 .native-progress{display:block;width:100%;height:8px;margin:8px 0 0;border:0;border-radius:999px;overflow:hidden;background:#eaf0fa;accent-color:var(--blue)}.native-progress::-webkit-progress-bar{background:#eaf0fa;border-radius:999px}.native-progress::-webkit-progress-value{background:linear-gradient(90deg,var(--blue),#7594ff);border-radius:999px}.native-progress::-moz-progress-bar{background:linear-gradient(90deg,var(--blue),#7594ff);border-radius:999px}.native-progress.progress-spaced{margin-bottom:13px}
+
+/* Shared page module status helpers */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.empty-state{color:var(--muted)}.error-state{border-color:#f2c4c0;background:#fff7f6;color:#9d3328}
