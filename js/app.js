@@ -402,7 +402,7 @@
                   <div class="course-info">
                     <b>${esc(c.code)} · ${esc(c.title)}</b>
                     <small>${done}/${cLessons.length} bài học · ${esc(c.description)}</small>
-                    <div class="progress"><span style="width:${cp}%"></span></div>
+                    <progress class="native-progress" max="100" value="${cp}" aria-label="Tiến độ học phần"></progress>
                   </div>
                   <div class="course-percent">${cp}%</div>
                 </div>`;
@@ -425,7 +425,7 @@
                   <div class="history-mark">✓</div>
                   <div class="history-copy"><b>${esc(h.courseTitle)}</b><small>${esc(h.date)} · Đúng ${h.correct}/${h.total} câu</small></div>
                   <span class="role-chip">${h.score10} đ</span>
-                </div>`).join('') : '<p class="muted" style="font-size:12px">Chưa có lượt thi nào. Hãy thử sức ở mục Trắc nghiệm chương!</p>'}
+                </div>`).join('') : '<p class="muted compact-note">Chưa có lượt thi nào. Hãy thử sức ở mục Trắc nghiệm chương!</p>'}
             </div>
           </div>
         </div>`;
@@ -457,7 +457,7 @@
             ${analytics.map(a => `
               <div class="bar-col">
                 <b>${a.avgScore}đ</b>
-                <div class="bar-track"><i style="height:${Math.min(100, a.avgScore * 10)}%"></i></div>
+                <div class="bar-track"><i class="height-${Math.min(100, Math.ceil(a.avgScore * 10 / 10) * 10)}"></i></div>
                 <small>${esc(a.name.split(' ').slice(-2).join(' '))}</small>
               </div>`).join('')}
           </div>
@@ -495,8 +495,8 @@
                 <h3>${esc(c.title)}</h3>
                 <p>${esc(c.description)}</p>
                 <div class="meta-row"><span>${c.modules.length} chương · ${lessons.length} bài</span><b>${pct}%</b></div>
-                <div class="progress" style="margin-bottom:13px"><span style="width:${pct}%"></span></div>
-                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <progress class="native-progress progress-spaced" max="100" value="${pct}" aria-label="Tiến độ bộ thẻ"></progress>
+                <div class="chip-wrap">
                   <button class="btn btn-primary" data-open-course="${esc(c.id)}">Vào học →</button>
                   <button class="btn btn-light" data-quiz-course="${esc(c.id)}">Trắc nghiệm</button>
                 </div>
@@ -532,8 +532,8 @@
     const gateQuestions = (TINHOC_DATA.quizzes[course.id] || []).slice(activeModIdx * 3, activeModIdx * 3 + 3);
 
     return `
-      <div class="toolbar" style="align-items:center">
-        <select id="courseSelect" class="control" style="max-width:340px">
+      <div class="toolbar toolbar-centered">
+        <select id="courseSelect" class="control course-select">
           ${TINHOC_DATA.courses.map(c => `<option value="${esc(c.id)}" ${c.id === course.id ? 'selected' : ''}>${esc(c.code)} – ${esc(c.title)}</option>`).join('')}
         </select>
         <a href="#flashcards" class="btn btn-light">🗂️ Ôn Flashcard học phần</a>
@@ -658,7 +658,7 @@
       </div>
       <div class="flash-progress">
         <div><span>Tiến độ bộ thẻ ${esc(course.title)}</span><b>${pct}%</b></div>
-        <div class="progress"><span style="width:${pct}%"></span></div>
+        <progress class="native-progress" max="100" value="${pct}" aria-label="Tiến độ"></progress>
       </div>
       <div class="flash-stage">
         <div class="flash-meta"><span class="tag">${esc(course.code)}</span><span>Nhấn phím Space hoặc nhấp trực tiếp vào thẻ để lật</span></div>
@@ -706,15 +706,15 @@
         </div>
       </div>
       <div class="toolbar">
-        <select id="quizCourseSelect" class="control" style="max-width:340px">
+        <select id="quizCourseSelect" class="control course-select">
           ${TINHOC_DATA.courses.map(c => `<option value="${esc(c.id)}" ${c.id === course.id ? 'selected' : ''}>${esc(c.code)} – ${esc(c.title)}</option>`).join('')}
         </select>
         <button class="btn btn-outline" id="resetQuizBtn">↻ Đổi bộ đề mới</button>
       </div>
       ${quizState.submitted ? `
-        <div class="panel" style="border-color:#b8d4ff;background:#f4f8ff">
+        <div class="panel panel-success-note">
           <h3>Kết quả bài làm: ${correctCount}/${quizState.questions.length} câu đúng (${score10}/10 điểm)</h3>
-          <p class="muted" style="margin:6px 0 0">Điểm số đã được lưu vào lịch sử học tập và hồ sơ phân tích năng lực.</p>
+          <p class="muted compact-top">Điểm số đã được lưu vào lịch sử học tập và hồ sơ phân tích năng lực.</p>
         </div>` : ''}
       <div class="quiz-card">
         ${quizState.questions.map((q, idx) => {
@@ -723,7 +723,7 @@
           return `
             <div class="content-card">
               <b>Câu ${idx + 1}: ${esc(q.q)}</b>
-              <div style="margin-top:10px">
+              <div class="top-gap-small">
                 ${q.options.map((opt, oIdx) => `
                   <label class="quiz-option">
                     <input type="radio" name="quiz_q_${idx}" value="${oIdx}" ${Number(picked) === oIdx ? 'checked' : ''} ${quizState.submitted ? 'disabled' : ''}>
@@ -764,11 +764,11 @@
           <button type="button" data-word-align="justify">Căn đều</button>
         </div>
         <div class="lab-paper" id="wordPaper" contenteditable="true" data-bold="0" data-align="left">
-          <h2 id="wordHeading" style="text-align:left;font-weight:400">BÁO CÁO THỰC HÀNH TIN HỌC ĐẠI CƯƠNG</h2>
+          <h2 id="wordHeading" class="word-heading align-left">BÁO CÁO THỰC HÀNH TIN HỌC ĐẠI CƯƠNG</h2>
           <p>Họ và tên sinh viên: ${esc(currentUser().name)} · Lớp: ${esc(currentUser().className || 'THVP-01')}</p>
           <p>Nội dung thực hành: Chuẩn hóa phông chữ, căn lề đoạn văn và định dạng tiêu đề báo cáo khoa học.</p>
         </div>
-        <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+        <div class="action-wrap">
           <button class="btn btn-primary" id="checkWordLabBtn">Kiểm tra & Nộp bài Word →</button>
         </div>
       </div>
@@ -784,10 +784,10 @@
               <tr><td>2</td><td>Bàn phím cơ</td><td contenteditable="true" data-col="qty">3</td><td contenteditable="true" data-col="price">650000</td><td data-col="total" data-raw="1950000">1.950.000</td></tr>
               <tr><td>3</td><td>Tai nghe học tập</td><td contenteditable="true" data-col="qty">4</td><td contenteditable="true" data-col="price">320000</td><td data-col="total" data-raw="1280000">1.280.000</td></tr>
             </tbody>
-            <tfoot><tr><th colspan="4" style="text-align:right">TỔNG CỘNG (=SUM):</th><th id="excelGrandTotal" data-raw="4480000">4.480.000</th></tr></tfoot>
+            <tfoot><tr><th colspan="4" class="align-right">TỔNG CỘNG (=SUM):</th><th id="excelGrandTotal" data-raw="4480000">4.480.000</th></tr></tfoot>
           </table>
         </div>
-        <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+        <div class="action-wrap">
           <button class="btn btn-light" id="calcExcelLabBtn">ƒx Tính công thức tự động</button>
           <button class="btn btn-primary" id="submitExcelLabBtn">Kiểm tra & Nộp bài Excel →</button>
         </div>
@@ -795,15 +795,15 @@
 
       <div class="content-card">
         <div class="panel-head"><h3>3. PowerPoint Lab – Thiết kế Slide mở đầu</h3><span class="tag orange">PowerPoint</span></div>
-        <div class="form-grid" style="margin-bottom:14px">
+        <div class="form-grid form-grid-spaced">
           <div class="field"><label>Tiêu đề chính của Slide</label><input id="pptTitleInput" value="${esc(pptSlide.title)}"></div>
           <div class="field"><label>Phụ đề / Thông tin nhóm</label><input id="pptSubInput" value="${esc(pptSlide.subtitle)}"></div>
         </div>
-        <div class="slide-preview" id="pptPreviewBox" style="background:${PPT_THEMES[pptSlide.theme]}">
+        <div class="slide-preview theme-${pptSlide.theme}" id="pptPreviewBox">
           <h2>${esc(pptSlide.title)}</h2>
           <p>${esc(pptSlide.subtitle)}</p>
         </div>
-        <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+        <div class="action-wrap">
           <button class="btn btn-outline" id="switchPptThemeBtn">🎨 Đổi bảng màu Slide</button>
           <button class="btn btn-primary" id="submitPptLabBtn">Nộp bài thiết kế Slide →</button>
         </div>
@@ -812,11 +812,11 @@
       ${practices.length > 3 ? `
         <div class="content-card">
           <h3>Bài thực hành bổ sung từ giảng viên</h3>
-          <div class="mini-grid" style="margin-top:12px">
+          <div class="mini-grid top-gap">
             ${practices.slice(3).map(p => `
               <div class="mini-card">
                 <span class="tag">${esc(p.tool)}</span>
-                <b style="display:block;margin-top:8px">${esc(p.title)}</b>
+                <b class="block-top-small">${esc(p.title)}</b>
                 <p>${esc(p.description)}</p>
                 <button class="small-btn" data-quick-submit="${esc(p.id)}">Nộp nhanh bài này →</button>
               </div>`).join('')}
@@ -849,7 +849,7 @@
                   <td><b>${esc(s.score)}</b></td>
                   <td>${esc(s.feedback || '—')}</td>
                   ${role === 'teacher' ? `<td><button class="small-btn" data-grade-sub="${esc(s.id)}">Chấm điểm</button></td>` : ''}
-                </tr>`).join('') : `<tr><td colspan="8" style="text-align:center">Chưa có bài nộp nào.</td></tr>`}
+                </tr>`).join('') : `<tr><td colspan="8" class="align-center">Chưa có bài nộp nào.</td></tr>`}
             </tbody>
           </table>
         </div>
@@ -868,20 +868,20 @@
       </div>
       <div class="panel">
         <h3>Tạo bài thực hành</h3>
-        <form id="createPracticeForm" class="form-grid" style="margin-top:12px">
+        <form id="createPracticeForm" class="form-grid top-gap">
           <div class="field"><label>Tên bài thực hành</label><input name="title" required placeholder="Ví dụ: Lập bảng thống kê điểm bằng hàm IF và COUNTIF"></div>
           <div class="field"><label>Công cụ phần mềm</label><select name="tool"><option>Word</option><option>Excel</option><option>PowerPoint</option></select></div>
           <div class="field full"><label>Mô tả yêu cầu chi tiết</label><textarea name="description" required placeholder="Nhập hướng dẫn các bước thực hiện cho sinh viên..."></textarea></div>
-          <div class="field full"><button type="submit" class="btn btn-primary" style="width:max-content">+ Đăng bài thực hành</button></div>
+          <div class="field full"><button type="submit" class="btn btn-primary fit-content">+ Đăng bài thực hành</button></div>
         </form>
       </div>
       <div class="panel">
         <h3>Danh sách bài thực hành hiện có (${practices.length})</h3>
-        <div class="mini-grid" style="margin-top:12px">
+        <div class="mini-grid top-gap">
           ${practices.map(p => `
             <div class="mini-card">
               <span class="tag">${esc(p.tool)} · ${esc(p.level || 'Cơ bản')}</span>
-              <b style="display:block;margin-top:8px">${esc(p.title)}</b>
+              <b class="block-top-small">${esc(p.title)}</b>
               <p>${esc(p.description)}</p>
             </div>`).join('')}
         </div>
@@ -907,7 +907,7 @@
           <div class="field"><label>Tiêu đề bài giảng mới</label><input name="title" required placeholder="Ví dụ: Ứng dụng PivotTable phân tích dữ liệu"></div>
           <div class="field full"><label>Mục tiêu bài học</label><input name="objectives" required placeholder="Nắm được cách tạo bảng tổng hợp nhanh từ dữ liệu lớn"></div>
           <div class="field full"><label>Nội dung chính</label><textarea name="content" required placeholder="Nhập nội dung kiến thức trọng tâm..."></textarea></div>
-          <div class="field full"><button type="submit" class="btn btn-primary" style="width:max-content">+ Thêm vào chương trình</button></div>
+          <div class="field full"><button type="submit" class="btn btn-primary fit-content">+ Thêm vào chương trình</button></div>
         </form>
       </div>`;
   }
@@ -969,8 +969,8 @@
       <div class="panel">
         ${badges.map(b => `
           <div class="achievement">
-            <div class="achievement-icon" style="${b.unlocked ? '' : 'filter:grayscale(1);opacity:.45'}">${b.icon}</div>
-            <div style="flex:1">
+            <div class="achievement-icon ${b.unlocked ? '' : 'achievement-locked'}">${b.icon}</div>
+            <div class="flex-fill">
               <b>${esc(b.title)}</b>
               <small>${esc(b.desc)}</small>
             </div>
@@ -1009,7 +1009,7 @@
                   <td>${u.role === 'student' ? 'Sinh viên' : u.role === 'teacher' ? 'Giảng viên' : 'Quản trị viên'}</td>
                   <td>${esc(u.className || '-')}</td>
                   <td><span class="status ${u.status === 'Hoạt động' ? '' : 'pending'}">${esc(u.status)}</span></td>
-                  <td style="display:flex;gap:6px">
+                  <td class="inline-actions">
                     <button class="small-btn" data-toggle-user-id="${esc(u.id)}">Đổi trạng thái</button>
                     <button class="small-btn danger-btn" data-delete-user-id="${esc(u.id)}">Xóa</button>
                   </td>
@@ -1060,10 +1060,10 @@
       </div>
       <div class="panel">
         <h3>Sao lưu & Khôi phục dữ liệu học tập (JSON)</h3>
-        <p class="muted" style="line-height:1.7">Tải toàn bộ tiến độ học tập, điểm trắc nghiệm, bài thực hành đã nộp và danh sách tài khoản thành một tệp <code>.json</code>.</p>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+        <p class="muted line-relaxed">Tải toàn bộ tiến độ học tập, điểm trắc nghiệm, bài thực hành đã nộp và danh sách tài khoản thành một tệp <code>.json</code>.</p>
+        <div class="action-wrap action-wrap-spaced">
           <button class="btn btn-primary" id="exportBackupBtn">⬇ Xuất bản sao lưu (.json)</button>
-          <label class="btn btn-outline" style="cursor:pointer">
+          <label class="btn btn-outline file-picker-label">
             ⬆ Khôi phục từ tệp (.json)
             <input type="file" id="importBackupInput" accept=".json,application/json" class="hidden">
           </label>
@@ -1071,7 +1071,7 @@
       </div>
       <div class="panel">
         <h3>Quy trình học tập khuyến nghị</h3>
-        <ul style="line-height:1.9;color:#4f5d75">
+        <ul class="help-list">
           <li><b>Bước 1:</b> Đọc bài giảng theo từng chương và làm bài kiểm tra 3 câu cuối chương (đạt từ 2/3 câu) để mở khóa chương tiếp theo.</li>
           <li><b>Bước 2:</b> Dùng tính năng <b>Flashcard</b> để ghi nhớ phím tắt và cú pháp hàm Excel.</li>
           <li><b>Bước 3:</b> Luyện tập trực tiếp tại <b>Phòng Lab Word · Excel · PowerPoint</b> và nộp bài cho giảng viên chấm điểm.</li>
@@ -1292,16 +1292,14 @@
         if (cmd === 'bold') {
           const isBold = paper.dataset.bold === '1';
           paper.dataset.bold = isBold ? '0' : '1';
-          heading.style.fontWeight = isBold ? '400' : '800';
+          heading.classList.toggle('is-bold', !isBold);
           btn.classList.toggle('active', !isBold);
         } else if (cmd === 'italic') {
-          const isIt = heading.style.fontStyle === 'italic';
-          heading.style.fontStyle = isIt ? 'normal' : 'italic';
-          btn.classList.toggle('active', !isIt);
+          const isIt = heading.classList.toggle('is-italic');
+          btn.classList.toggle('active', isIt);
         } else if (cmd === 'underline') {
-          const isUn = heading.style.textDecoration === 'underline';
-          heading.style.textDecoration = isUn ? 'none' : 'underline';
-          btn.classList.toggle('active', !isUn);
+          const isUn = heading.classList.toggle('is-underlined');
+          btn.classList.toggle('active', isUn);
         }
       });
     });
@@ -1313,7 +1311,8 @@
         if (!heading || !paper) return;
         const align = btn.dataset.wordAlign;
         paper.dataset.align = align;
-        heading.style.textAlign = align;
+        heading.classList.remove('align-left', 'align-center', 'align-justify');
+        heading.classList.add(`align-${align}`);
         $$('[data-word-align]').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
       });
@@ -1406,7 +1405,10 @@
     $('#switchPptThemeBtn')?.addEventListener('click', () => {
       pptSlide.theme = (pptSlide.theme + 1) % PPT_THEMES.length;
       const box = $('#pptPreviewBox');
-      if (box) box.style.background = PPT_THEMES[pptSlide.theme];
+      if (box) {
+        box.classList.remove('theme-0', 'theme-1', 'theme-2', 'theme-3');
+        box.classList.add(`theme-${pptSlide.theme}`);
+      }
     });
     $('#submitPptLabBtn')?.addEventListener('click', () => {
       const u = currentUser();
@@ -1826,6 +1828,7 @@
           ? 'Không kết nối được máy chủ. Hãy chạy backend bằng lệnh node --env-file=.env server.mjs rồi thử lại.'
           : error.message;
         pending.classList.add('chat-error');
+        pending.setAttribute('role', 'alert');
       } finally {
         form.dataset.pending = 'false';
         inp.disabled = false;
