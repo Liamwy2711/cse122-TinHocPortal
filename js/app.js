@@ -1759,12 +1759,12 @@
         <div><b>Trợ lý học tập TinHocPortal 4.0</b><small>Hỏi nhanh phím tắt, hàm Excel, định dạng Word...</small></div>
         <button type="button" id="closeAiChatBtn">×</button>
       </div>
-      <div class="ai-chat-messages" id="aiChatMessages">
+      <div class="ai-chat-messages" id="aiChatMessages" aria-live="polite" aria-label="Nội dung trò chuyện">
         <div class="chat-bubble bot">Xin chào! Mình là trợ lý ôn tập Tin học đại cương. Bạn cần tra cứu hàm Excel (VLOOKUP, IF, SUMIF), phím tắt Word hay mẹo làm bài?</div>
       </div>
       <form class="ai-chat-form" id="aiChatForm">
-        <input id="aiChatInput" placeholder="Nhập câu hỏi của bạn..." autocomplete="off">
-        <button type="submit">→</button>
+        <input id="aiChatInput" placeholder="Nhập câu hỏi của bạn..." autocomplete="off" maxlength="2000" aria-label="Câu hỏi cho trợ lý">
+        <button type="submit" aria-label="Gửi câu hỏi">→</button>
       </form>`;
 
     document.body.append(launcher, panel);
@@ -1772,29 +1772,55 @@
     launcher.addEventListener('click', () => panel.classList.toggle('hidden'));
     $('#closeAiChatBtn', panel)?.addEventListener('click', () => panel.classList.add('hidden'));
 
-    const replyFor = q => {
-      const t = q.toLowerCase();
-      if (t.includes('vlookup')) return 'Cú pháp: =VLOOKUP(giá_trị_tìm, bảng_dò, cột_trả_về, 0). Nhớ nhấn F4 cố định bảng_dò ($F$2:$H$10) và dùng số 0 để tìm chính xác nhé!';
-      if (t.includes('if') || t.includes('sumif') || t.includes('countif')) return 'Hàm điều kiện: =IF(điều_kiện, đúng, sai). Với thống kê có điều kiện: =COUNTIF(vùng, ">=8") hoặc =SUMIF(vùng_đk, "Đạt", vùng_tính_tổng).';
-      if (t.includes('mục lục') || t.includes('heading')) return 'Để tạo mục lục tự động trong Word: Bôi đen tiêu đề chương chọn Heading 1/2 ở thẻ Home → Vào References → Table of Contents.';
-      if (t.includes('phím tắt') || t.includes('shortcut')) return 'Một số phím tắt hay gặp: Win+E (Mở File Explorer), Win+Shift+S (Chụp vùng màn hình), Ctrl+Shift+Esc (Task Manager), F4 trong Excel (Cố định địa chỉ $).';
-      if (t.includes('sao lưu') || t.includes('backup')) return 'Bạn vào mục "Hướng dẫn & Sao lưu" ở góc dưới thanh menu trái để tải tệp .json lưu trữ toàn bộ tiến độ học tập nhé.';
-      return 'Mình đã ghi nhận câu hỏi! Bạn có thể tra cứu chi tiết trong 8 học phần hoặc thử làm bộ 10 câu Trắc nghiệm để củng cố kiến thức phần này.';
-    };
-
-    $('#aiChatForm', panel)?.addEventListener('submit', e => {
+    const conversation = [];
+    const form = $('#aiChatForm', panel);
+    form?.addEventListener('submit', async e => {
       e.preventDefault();
       const inp = $('#aiChatInput', panel);
       const box = $('#aiChatMessages', panel);
+      const submitButton = $('button[type="submit"]', form);
       const text = (inp?.value || '').trim();
-      if (!text || !box) return;
-      box.innerHTML += `<div class="chat-bubble user">${esc(text)}</div>`;
+      if (!text || !box || form.dataset.pending === 'true') return;
+
+      conversation.push({ role: 'user', content: text });
+      box.insertAdjacentHTML('beforeend', `<div class="chat-bubble user">${esc(text)}</div>`);
       inp.value = '';
-      setTimeout(() => {
-        box.innerHTML += `<div class="chat-bubble bot">${esc(replyFor(text))}</div>`;
-        box.scrollTop = box.scrollHeight;
-      }, 220);
       box.scrollTop = box.scrollHeight;
+
+      const pending = document.createElement('div');
+      pending.className = 'chat-bubble bot chat-pending';
+      pending.textContent = 'Trợ lý đang suy nghĩ…';
+      box.append(pending);
+      form.dataset.pending = 'true';
+      inp.disabled = true;
+      if (submitButton) submitButton.disabled = true;
+
+      try {
+        const response = await fetch('/api/ai/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages: conversation.slice(-12) })
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || 'Chưa gửi được câu hỏi. Hãy thử lại.');
+        if (typeof result.answer !== 'string' || !result.answer.trim()) {
+          throw new Error('Trợ lý chưa trả lời. Hãy thử gửi lại câu hỏi.');
+        }
+        conversation.push({ role: 'assistant', content: result.answer });
+        pending.textContent = result.answer;
+      } catch (error) {
+        conversation.pop();
+        pending.textContent = error instanceof TypeError
+          ? 'Không kết nối được máy chủ. Hãy chạy backend bằng lệnh node --env-file=.env server.mjs rồi thử lại.'
+          : error.message;
+        pending.classList.add('chat-error');
+      } finally {
+        form.dataset.pending = 'false';
+        inp.disabled = false;
+        if (submitButton) submitButton.disabled = false;
+        inp.focus();
+        box.scrollTop = box.scrollHeight;
+      }
     });
   }
 
