@@ -55,6 +55,17 @@ Workflow `.github/workflows/pages.yml` deploy giao diện từ `main`. Trong Git
 
 Backend giới hạn origin CORS theo `ALLOWED_ORIGINS` và giới hạn cơ bản 20 yêu cầu mỗi 5 phút cho mỗi địa chỉ IP. Giới hạn trong bộ nhớ phù hợp bản demo một instance; nếu mở rộng nhiều instance hoặc lượng truy cập lớn, cần rate limiter dùng chung và xác thực người dùng. Gói hosting miễn phí có thể ngủ khi không hoạt động, khiến yêu cầu đầu tiên chậm hơn; dịch vụ cần luôn sẵn sàng có thể cần gói hosting không ngủ. Theo dõi quota/chi phí OpenAI ở project dùng cho backend.
 
+### Phương án Vercel không cần Render
+
+Repo cũng có Vercel Function tại `api/ai/chat.js`. Có thể triển khai giao diện và API cùng một project Vercel; khi mở site Vercel, `js/config.js` để trống sẽ gọi API cùng origin.
+
+1. Import repository vào Vercel, chọn Framework Preset **Other** và nhánh `main`.
+2. Trong Project Settings → Environment Variables, thêm `OPENAI_API_KEY`, `OPENAI_MODEL` (`gpt-6-luna`) và `ALLOWED_ORIGINS`.
+3. Nếu dùng GitHub Pages làm giao diện, đặt `ALLOWED_ORIGINS` có `https://liamwy2711.github.io`, sau đó thêm biến GitHub `AI_API_BASE_URL` bằng URL Vercel để workflow Pages chèn vào site.
+4. Deploy lại sau khi thêm biến môi trường.
+
+Vercel Hobby có hạn mức miễn phí nhưng dành cho sử dụng cá nhân/phi thương mại và điều khoản yêu cầu người dùng tối thiểu 16 tuổi. Nếu chưa đủ tuổi, nhờ phụ huynh hoặc giáo viên đứng tên và quản lý tài khoản. OpenAI API có billing riêng với ChatGPT; cần tài khoản API có quyền dùng model và credits/billing phù hợp.
+
 ## Phạm vi chức năng
 
 ### Khách
