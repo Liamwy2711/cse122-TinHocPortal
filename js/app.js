@@ -1756,11 +1756,11 @@
     panel.className = 'ai-chat-panel hidden';
     panel.innerHTML = `
       <div class="ai-chat-head">
-        <div><b>Trợ lý học tập TinHocPortal 4.0</b><small>Hỏi nhanh phím tắt, hàm Excel, định dạng Word...</small></div>
+        <div><b>Trợ lý học tập TinHocPortal 4.0</b><small>Đặt câu hỏi tự nhiên về Tin học và kiến thức học tập</small></div>
         <button type="button" id="closeAiChatBtn">×</button>
       </div>
       <div class="ai-chat-messages" id="aiChatMessages" aria-live="polite" aria-label="Nội dung trò chuyện">
-        <div class="chat-bubble bot">Xin chào! Mình là trợ lý ôn tập Tin học đại cương. Bạn cần tra cứu hàm Excel (VLOOKUP, IF, SUMIF), phím tắt Word hay mẹo làm bài?</div>
+        <div class="chat-bubble bot">Xin chào! Mình là trợ lý học tập TinHocPortal. Bạn có thể hỏi tự nhiên về Tin học, kỹ năng số, Word, Excel, PowerPoint hoặc các chủ đề học tập khác.</div>
       </div>
       <form class="ai-chat-form" id="aiChatForm">
         <input id="aiChatInput" placeholder="Nhập câu hỏi của bạn..." autocomplete="off" maxlength="2000" aria-label="Câu hỏi cho trợ lý">
@@ -1801,8 +1801,19 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ messages: conversation.slice(-12) })
         });
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(result.error || 'Chưa gửi được câu hỏi. Hãy thử lại.');
+        const contentType = response.headers.get('content-type') || '';
+        const result = contentType.includes('application/json')
+          ? await response.json().catch(() => ({}))
+          : null;
+        if (!response.ok) {
+          const message = result?.error || (response.status === 404
+            ? 'Không tìm thấy backend AI. Hãy chạy node --env-file=.env server.mjs rồi mở http://127.0.0.1:3000.'
+            : `Backend AI trả về lỗi HTTP ${response.status}. Hãy kiểm tra máy chủ rồi thử lại.`);
+          throw new Error(message);
+        }
+        if (!result) {
+          throw new Error('Backend AI không trả về JSON hợp lệ. Hãy mở ứng dụng qua http://127.0.0.1:3000 sau khi chạy server.');
+        }
         if (typeof result.answer !== 'string' || !result.answer.trim()) {
           throw new Error('Trợ lý chưa trả lời. Hãy thử gửi lại câu hỏi.');
         }
