@@ -36,10 +36,10 @@
 
     lessons({ TINHOC_DATA, esc }) {
       return `
-        <div class="welcome-row"><div><span class="eyebrow">BIÊN SOẠN HỌC LIỆU</span><h1 class="page-title">Soạn giáo án & Bài giảng bổ sung</h1><p class="sub-title">Thêm bài giảng mới trực tiếp vào một học phần hiện có.</p></div></div>
+        <div class="welcome-row"><div><span class="eyebrow">BIÊN SOẠN HỌC LIỆU</span><h1 class="page-title">Soạn giáo án & Bài giảng bổ sung</h1><p class="sub-title">Thêm nội dung học mới trực tiếp vào một chương hiện có.</p></div></div>
         <section class="panel teacher-lesson-panel">
           <form id="createLessonForm" class="form-grid">
-            <div class="field"><label>Thuộc học phần</label><select name="courseId">${TINHOC_DATA.courses.map(course => `<option value="${esc(course.id)}">${esc(course.code)} – ${esc(course.title)}</option>`).join('')}</select></div>
+            <div class="field"><label>Thuộc chương</label><select name="courseId">${TINHOC_DATA.courses.map(course => `<option value="${esc(course.id)}">${esc(course.code)} – ${esc(course.title)}</option>`).join('')}</select></div>
             <div class="field"><label>Tiêu đề bài giảng mới</label><input name="title" required placeholder="Ví dụ: Ứng dụng PivotTable phân tích dữ liệu"></div>
             <div class="field full"><label>Mục tiêu bài học</label><input name="objectives" required placeholder="Nắm được cách tạo bảng tổng hợp nhanh từ dữ liệu lớn"></div>
             <div class="field full"><label>Nội dung chính</label><textarea name="content" required placeholder="Nhập nội dung kiến thức trọng tâm..."></textarea></div>
