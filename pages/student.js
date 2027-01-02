@@ -1,6 +1,13 @@
 (() => {
   window.TP_ROLE_PAGES ||= {};
+  let flashState = { courseId: TINHOC_DATA.courses[0].id, index: 0, flipped: false };
+  let labState = { tool: 'Word', level: 'Cơ bản' };
+  let pptSlide = { title: 'Báo cáo Ứng dụng Tin học Đại cương', subtitle: 'Nhóm sinh viên lớp THVP-01 · Năm học 2026', theme: 0 };
   window.TP_ROLE_PAGES.student = {
+    getLabState() { return labState; },
+    setLabState(next) { labState = { ...labState, ...next }; },
+    getPptSlide() { return pptSlide; },
+    setPptSlide(next) { pptSlide = { ...pptSlide, ...next }; },
     bindPage(route, context) {
       if (route === 'flashcards') this.bindFlashcards(context);
     },
@@ -40,7 +47,7 @@
         <section class="panel"><div class="panel-head"><h2>Lịch sử trắc nghiệm gần đây</h2></div>${history.length ? history.slice(0, 4).map(item => `<div class="history-item"><div class="history-mark">✓</div><div class="history-copy"><b>${esc(item.courseTitle)}</b><small>${esc(item.date)} · Đúng ${item.correct}/${item.total} câu</small></div><span class="role-chip">${item.score10} đ</span></div>`).join('') : '<p class="muted empty-state">Chưa có lượt thi. Hãy thử bài trắc nghiệm đầu tiên.</p>'}</section></div></div>`;
     },
 
-    flashcards({ TINHOC_DATA, STUDENT_FLASHCARDS, flashState, esc }) {
+    flashcards({ TINHOC_DATA, STUDENT_FLASHCARDS, esc }) {
       const course = TINHOC_DATA.courses.find(item => item.id === flashState.courseId) || TINHOC_DATA.courses[0];
       flashState.courseId = course.id;
       const cards = STUDENT_FLASHCARDS[course.id] || (TINHOC_DATA.quizzes[course.id] || []).map(question => ({
@@ -58,14 +65,14 @@
         ${cards.length ? `<div class="flash-stage"><div class="flash-meta"><span class="tag">${esc(course.code)}</span><span>Nhấp vào thẻ để lật xem đáp án</span></div><button type="button" class="flash-card ${flashState.flipped ? 'is-flipped' : ''}" id="flipFlashcardBtn"><span class="flash-card-side-label">${flashState.flipped ? 'MẶT SAU · ĐÁP ÁN & GIẢI THÍCH' : 'MẶT TRƯỚC · CÂU HỎI ÔN TẬP'}</span><strong>${esc(flashState.flipped ? card.back : card.front)}</strong><small>${flashState.flipped ? 'Nhấp lần nữa để quay lại câu hỏi' : 'Nhấp để lật xem đáp án'}</small></button><div class="flash-controls"><button type="button" class="btn btn-outline" id="prevFlashBtn">← Thẻ trước</button><button type="button" class="btn btn-light" id="flipFlashBtn2">↻ Lật thẻ</button><button type="button" class="btn btn-primary" id="nextFlashBtn">Thẻ tiếp theo →</button></div></div>` : '<div class="panel empty-state">Chương này chưa có thẻ ôn tập.</div>'}`;
     },
 
-    bindFlashcards({ getFlashState, setFlashState, getProgress, saveProgress, renderPage }) {
-      const setAndRender = next => { setFlashState(next); renderPage(); };
+    bindFlashcards({ getProgress, saveProgress, renderPage }) {
+      const setAndRender = next => { flashState = next; renderPage(); };
       document.querySelector('#flashCourseSelect')?.addEventListener('change', event => {
         setAndRender({ courseId: event.target.value, index: 0, flipped: false });
       });
       const flip = () => {
-        const state = getFlashState();
-        setFlashState({ ...state, flipped: !state.flipped });
+        const state = flashState;
+        flashState = { ...state, flipped: !state.flipped };
         if (!state.flipped) {
           const progress = getProgress();
           progress.xp += 5;
@@ -77,7 +84,7 @@
       document.querySelector('#flipFlashBtn2')?.addEventListener('click', flip);
       ['prevFlashBtn', 'nextFlashBtn'].forEach((id, direction) => {
         document.getElementById(id)?.addEventListener('click', () => {
-          const state = getFlashState();
+          const state = flashState;
           const count = (STUDENT_FLASHCARDS[state.courseId] || []).length || 1;
           const index = direction === 0 ? (state.index - 1 + count) % count : (state.index + 1) % count;
           setAndRender({ ...state, index, flipped: false });

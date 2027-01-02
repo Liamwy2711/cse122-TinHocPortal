@@ -3,3 +3,25 @@
 #app[data-role="admin"] .admin-people-panel th,#app[data-role="admin"] .admin-logs-panel th{white-space:nowrap}
 #app[data-role="admin"] .admin-people-panel .empty-state,#app[data-role="admin"] .admin-logs-panel .empty-state{padding:24px;color:var(--muted)}
 @media(max-width:700px){#app[data-role="admin"] .admin-people-panel .inline-actions{min-width:120px;flex-wrap:wrap}}
+
+/* Quản trị hệ thống: thao tác dữ liệu có phân cấp và trạng thái rõ ràng. */
+#app[data-role="admin"] .admin-people-panel,#app[data-role="admin"] .admin-logs-panel{border-top:3px solid #5a63a9;box-shadow:0 12px 32px #252b5b0a}
+#app[data-role="admin"] .admin-people-panel .panel-head,#app[data-role="admin"] .admin-logs-panel .panel-head{align-items:center;gap:12px;flex-wrap:wrap}
+#app[data-role="admin"] .admin-people-panel input[type="search"],#app[data-role="admin"] .admin-people-panel select{min-height:40px}
+#app[data-role="admin"] .admin-people-panel input:focus,#app[data-role="admin"] .admin-people-panel select:focus{border-color:#8b91d0;box-shadow:0 0 0 3px #626bb51b;outline:0}
+#app[data-role="admin"] .admin-people-panel table tbody tr:nth-child(even),#app[data-role="admin"] .admin-logs-panel table tbody tr:nth-child(even){background:#fafbfe}
+#app[data-role="admin"] .admin-people-panel table tbody tr:hover,#app[data-role="admin"] .admin-logs-panel table tbody tr:hover{background:#f2f3fc}
+#app[data-role="admin"] .admin-people-panel td,#app[data-role="admin"] .admin-logs-panel td{vertical-align:middle;line-height:1.5}
+#app[data-role="admin"] .admin-people-panel .inline-actions{display:flex;align-items:center;gap:6px}
+#app[data-role="admin"] .admin-people-panel .inline-actions button{min-height:34px}
+#app[data-role="admin"] .admin-people-panel .status,#app[data-role="admin"] .admin-logs-panel .status{white-space:nowrap}
+#app[data-role="admin"] .admin-logs-panel .activity{padding:12px 0;border-bottom:1px solid #edf0f6}
+#app[data-role="admin"] .admin-logs-panel .activity:last-child{border-bottom:0}
+#app[data-role="admin"] .admin-logs-panel .activity small{display:block;margin-top:4px;color:#77839a}
+@media(max-width:760px){
+  #app[data-role="admin"] .admin-people-panel,#app[data-role="admin"] .admin-logs-panel{padding:14px}
+  #app[data-role="admin"] .admin-people-panel .panel-head{align-items:stretch;flex-direction:column}
+  #app[data-role="admin"] .admin-people-panel .panel-head input,#app[data-role="admin"] .admin-people-panel .panel-head select{width:100%}
+  #app[data-role="admin"] .admin-people-panel .inline-actions{min-width:0}
+}
+@media(max-width:460px){#app[data-role="admin"] .admin-people-panel .inline-actions{align-items:stretch;flex-direction:column}#app[data-role="admin"] .admin-people-panel .inline-actions button{width:100%}}

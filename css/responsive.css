@@ -10,7 +10,6 @@
 
 @media(max-width:760px){.lesson-content-rich{padding:16px;font-size:16px}.lesson-hero-art{padding:16px;gap:12px}.lesson-hero-icon{width:57px;height:57px;flex-basis:57px;border-radius:17px}.knowledge-grid{grid-template-columns:1fr}.gate-head h3{font-size:19px}.chapter-gate{padding:16px}.lesson-actions .btn{flex:1}}
 
-@media(max-width:760px){.flash-stage{padding:13px}.flash-card{min-height:260px;padding:24px 18px}.flash-controls .btn{flex:1}.flash-toolbar{padding:14px}.flash-summary{gap:9px;font-size:12px}}
 
 @media(max-width:850px){.public-nav{padding:0 18px}.public-nav nav{gap:14px}.public-hero{grid-template-columns:1fr;padding-top:48px}.public-hero-visual{min-height:370px}.public-course-grid{grid-template-columns:repeat(2,1fr)}.public-strip{margin:0 18px 25px}.public-cta{margin:45px 18px;padding:30px;flex-direction:column;align-items:flex-start}.public-footer{flex-wrap:wrap}.public-benefits{grid-template-columns:1fr 1fr}}
 
