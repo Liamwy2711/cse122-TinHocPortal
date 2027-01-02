@@ -25,6 +25,15 @@
         <div class="welcome-row"><div><span class="eyebrow">ĐÁNH GIÁ SẢN PHẨM</span><h1 class="page-title">Chấm điểm bài thực hành sinh viên</h1><p class="sub-title">Xem bài đã gửi và mở biểu mẫu chấm điểm, nhận xét.</p></div></div>
         <section class="panel"><div class="table-wrap"><table><thead><tr><th>Mã SV</th><th>Sinh viên</th><th>Bài thực hành</th><th>Thời gian nộp</th><th>Trạng thái</th><th>Điểm</th><th>Nhận xét</th><th>Thao tác</th></tr></thead><tbody>${items.length ? items.map(item => `<tr><td><b>${esc(item.studentCode || 'SV')}</b></td><td>${esc(item.student)}</td><td>${esc(item.practiceTitle)}</td><td>${esc(item.submittedAt)}</td><td><span class="status ${item.status === 'Đã chấm' ? '' : 'pending'}">${esc(item.status)}</span></td><td><b>${esc(item.score)}</b></td><td>${esc(item.feedback || '—')}</td><td><button class="small-btn" data-grade-sub="${esc(item.id)}">Chấm điểm</button></td></tr>`).join('') : '<tr><td colspan="8" class="align-center empty-state">Chưa có bài nộp nào.</td></tr>'}</tbody></table></div></section>`;
     },
+    practice({ LAB_EXERCISES, esc }) {
+      const tools = [...new Set(LAB_EXERCISES.map(item => item.tool))];
+      return `
+        <div class="welcome-row"><div><span class="eyebrow">THIẾT KẾ HOẠT ĐỘNG</span><h1 class="page-title">Danh mục phòng Lab</h1><p class="sub-title">Xem trước nội dung và cấp độ các bài thực hành đang có. Giao bài riêng tại mục “Giao bài thực hành”.</p></div><a class="btn btn-primary" href="#assignments">Tạo bài giao →</a></div>
+        <div class="teacher-lab-overview">${tools.map(tool => {
+          const items = LAB_EXERCISES.filter(item => item.tool === tool);
+          return `<section class="panel teacher-lab-tool"><div class="panel-head"><div><span class="eyebrow">${esc(tool.toUpperCase())}</span><h2>${items.length} bài thực hành</h2></div><span class="tag">${[...new Set(items.map(item => item.level))].length} cấp độ</span></div><div class="teacher-lab-cards">${items.map(item => `<article class="teacher-lab-card"><div class="teacher-lab-card-top"><span class="tag ${item.level === 'Nâng cao' ? 'orange' : item.level === 'Trung cấp' ? 'green' : ''}">${esc(item.level)}</span><small>${esc(item.duration)}</small></div><h3>${esc(item.title)}</h3><p>${esc(item.objective)}</p><div class="teacher-lab-deliverable"><b>Sản phẩm:</b> ${esc(item.deliverable)}</div></article>`).join('')}</div></section>`;
+        }).join('')}</div>`;
+    },
     analysis({ computeStudentAnalytics, esc }) {
       const analytics = computeStudentAnalytics();
       return `
