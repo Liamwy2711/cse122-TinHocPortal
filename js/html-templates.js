@@ -19,8 +19,8 @@
   }
 
   const ready = Promise.all(roles.map(async role => {
-    const response = await fetch(`pages/${role}.html`);
-    if (!response.ok) throw new Error(`Không tải được pages/${role}.html (${response.status})`);
+    const response = await fetch(`pages/${role}/${role}.html`);
+    if (!response.ok) throw new Error(`Không tải được pages/${role}/${role}.html (${response.status})`);
     const parsed = new DOMParser().parseFromString(await response.text(), 'text/html');
     templates.set(role, parsed);
   }));

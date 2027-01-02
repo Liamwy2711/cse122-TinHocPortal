@@ -4,9 +4,9 @@ Tên thành viên và deadline do nhóm thống nhất bổ sung. Mỗi thành v
 
 | Thành viên | Vai trò | Màn hình phụ trách | File sở hữu | Deadline | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
-| [CẦN BỔ SUNG] | Sinh viên | Dashboard học tập, thành tích/huy hiệu; mở rộng tiếp các route Sinh viên | `pages/student.js`, `css/pages/student.css` | [CẦN BỔ SUNG] | Đã tách module nền |
-| [CẦN BỔ SUNG] | Giảng viên | Dashboard giảng dạy, giao bài thực hành, soạn giáo án/học liệu | `pages/teacher.js`, `css/pages/teacher.css` | [CẦN BỔ SUNG] | Đã tách module nền |
-| [CẦN BỔ SUNG] | Quản trị viên | Dashboard quản trị, quản lý người dùng, nhật ký | `pages/admin.js`, `css/pages/admin.css` | [CẦN BỔ SUNG] | Đã tách module nền |
+| [CẦN BỔ SUNG] | Sinh viên | Dashboard học tập, thành tích/huy hiệu; mở rộng tiếp các route Sinh viên | `pages/student/student.html`, `pages/student/student.js`, `css/pages/student.css` | [CẦN BỔ SUNG] | Đã tách module nền |
+| [CẦN BỔ SUNG] | Giảng viên | Dashboard giảng dạy, giao bài thực hành, soạn giáo án/học liệu | `pages/teacher/teacher.html`, `pages/teacher/teacher.js`, `css/pages/teacher.css` | [CẦN BỔ SUNG] | Đã tách module nền |
+| [CẦN BỔ SUNG] | Quản trị viên | Dashboard quản trị, quản lý người dùng, nhật ký | `pages/admin/admin.html`, `pages/admin/admin.js`, `css/pages/admin.css` | [CẦN BỔ SUNG] | Đã tách module nền |
 
 ## Phần dùng chung
 
