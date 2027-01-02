@@ -84,6 +84,7 @@
   let quizState = { courseId: TINHOC_DATA.courses[0].id, questions: [], answers: {}, submitted: false };
   let flashState = { courseId: TINHOC_DATA.courses[0].id, index: 0, flipped: false };
   let pptSlide = { title: 'Báo cáo Ứng dụng Tin học Đại cương', subtitle: 'Nhóm sinh viên lớp THVP-01 · Năm học 2026', theme: 0 };
+  let labState = { tool: 'Word', level: 'Cơ bản' };
 
   const PPT_THEMES = [
     'linear-gradient(135deg,#183a86,#5279dc)',
@@ -425,10 +426,13 @@
     const isCompleted = prog.completedLessons.includes(activeLesson.id);
     const modPassed = Boolean(cp[activeMod.id]?.passed);
     const gateQuestions = (TINHOC_DATA.quizzes[course.id] || []).slice(activeModIdx * 3, activeModIdx * 3 + 3);
+    const lessonContent = CURRICULUM_LESSONS[activeLesson.id];
+    const fullLecture = CURRICULUM_LECTURES[activeLesson.id] || lessonContent?.detail || '';
 
     return `
       <div class="toolbar toolbar-centered">
-        <select id="courseSelect" class="control course-select">
+        <label class="sr-only" for="courseSelect">Chọn chương học</label>
+        <select id="courseSelect" class="control course-select" aria-label="Chọn chương học">
           ${TINHOC_DATA.courses.map(c => `<option value="${esc(c.id)}" ${c.id === course.id ? 'selected' : ''}>${esc(c.code)} – ${esc(c.title)}</option>`).join('')}
         </select>
         <a href="#flashcards" class="btn btn-light">🗂️ Ôn Flashcard chương</a>
@@ -466,22 +470,18 @@
               </div>
               <div class="hero-spark">✦</div>
             </div>
-            <div class="lesson-section">
-              <h3><span>🎯</span> Mục tiêu bài học</h3>
-              <div class="objective-card">${esc(activeLesson.objectives)}</div>
-            </div>
             <section class="lesson-section module-learning-guide">
               <h3><span>🧭</span> Mạch kiến thức của ${esc(activeMod.title.replace(/^Chương\s+(\d+)\s*:/i, 'Bài $1:'))}</h3>
               <p>${esc(CURRICULUM_MODULE_GUIDES[activeMod.id] || 'Bài học kết nối các khái niệm và hoạt động thực hành. Hãy theo dõi mục tiêu, xem ví dụ, thực hiện bài vận dụng và tự kiểm tra kết quả.')}</p>
             </section>
             <div class="lesson-section">
+              <h3><span>🎯</span> Mục tiêu bài học</h3>
+              <div class="objective-card">${esc(activeLesson.objectives)}</div>
+            </div>
+            <div class="lesson-section">
               <h3><span>📘</span> Nội dung kiến thức trọng tâm</h3>
               ${activeLesson.content.map(p => `<p>${esc(p)}</p>`).join('')}
             </div>
-            <div class="lesson-section">
-              <h3><span>💡</span> Ví dụ thực tiễn</h3>
-              <div class="example-rich">
-                <div class="example-label">TÌNH HUỐNG ÁP DỤNG</div>
             ${lessonContent ? `
               <section class="lesson-section lesson-deep-dive">
                 <h3><span>📖</span> Tổng quan</h3>
@@ -493,6 +493,10 @@
                   <ul><li>Bạn có thể diễn đạt khái niệm bằng lời của mình và phân biệt nó với khái niệm gần giống không?</li><li>Ví dụ có đủ dữ kiện để người khác làm lại và kiểm tra kết luận không?</li><li>Bạn đã xem xét giới hạn, quyền riêng tư hoặc khả năng sai lệch liên quan đến thao tác này chưa?</li></ul>
                 </div>
               </section>` : '<section class="lesson-section error-state" role="alert">Nội dung bài học này đang được bổ sung.</section>'}
+            <div class="lesson-section">
+              <h3><span>💡</span> Ví dụ thực tiễn</h3>
+              <div class="example-rich">
+                <div class="example-label">TÌNH HUỐNG ÁP DỤNG</div>
                 <p>${esc(activeLesson.example)}</p>
               </div>
             </div>
@@ -502,11 +506,11 @@
                 ${(activeLesson.tips || []).map(t => `<li>${esc(t)}</li>`).join('')}
               </ul>
             </div>
+            ${lessonContent ? `<div class="example-rich lesson-application"><div class="example-label">BÀI VẬN DỤNG</div><p>${esc(lessonContent.activity)}</p><p>Ghi lại cách làm, kết quả quan sát được và một điều cần kiểm tra thêm. Nếu kết quả khác dự kiến, hãy quay lại dữ kiện đầu vào và thử thay đổi từng yếu tố một.</p></div>` : ''}
             <div class="lesson-actions">
               <button class="btn ${isCompleted ? 'btn-outline' : 'btn-primary'}" id="completeLessonBtn">
                 ${isCompleted ? '✓ Đã hoàn thành bài này' : 'Đánh dấu hoàn thành (+30 XP)'}
               </button>
-            ${lessonContent ? `<div class="example-rich lesson-application"><div class="example-label">BÀI VẬN DỤNG</div><p>${esc(lessonContent.activity)}</p><p>Ghi lại cách làm, kết quả quan sát được và một điều cần kiểm tra thêm. Nếu kết quả khác dự kiến, hãy quay lại dữ kiện đầu vào và thử thay đổi từng yếu tố một.</p></div>` : ''}
               <button class="btn btn-light" id="nextLessonBtn">Bài tiếp theo →</button>
             </div>
             <div class="chapter-gate ${modPassed ? 'passed' : ''}">
@@ -529,7 +533,7 @@
                       </label>`).join('')}
                   </fieldset>`).join('')}
               </div>
-              <button class="btn btn-primary" id="submitChapterGateBtn" data-mod-id="${esc(activeMod.id)}">Nộp bài kiểm tra chương</button>
+              <button class="btn btn-primary" id="submitChapterGateBtn" data-mod-id="${esc(activeMod.id)}">Nộp bài kiểm tra</button>
             </div>
           `}
         </section>
@@ -652,87 +656,64 @@
       </div>`;
   }
 
-  function practiceView() {
-    const practices = getPractices();
-    return `
-      <div class="welcome-row">
-        <div>
-          <span class="eyebrow">THỰC HÀNH MÔ PHỎNG</span>
-          <h1 class="page-title">Phòng Lab Word · Excel · PowerPoint</h1>
-          <p class="sub-title">Thực hành trực tiếp trên trình duyệt và gửi kết quả nộp bài cho giảng viên.</p>
-        </div>
-      </div>
-
-      <div class="content-card">
-        <div class="panel-head"><h3>1. Microsoft Word Lab – Định dạng văn bản hành chính</h3><span class="tag">Word</span></div>
-        <div class="lab-task"><b>Yêu cầu:</b><p>Bôi đen hoặc chọn tiêu đề báo cáo bên dưới, bật <b>In đậm</b>, chọn <b>Căn giữa</b> rồi bấm "Kiểm tra & Nộp bài Word".</p></div>
+  function labWorkspace(exercise, user) {
+    if (exercise.id === 'lab-word-01') return `
+      <div class="lab-workspace">
+        <h4>Mô phỏng Word</h4>
         <div class="lab-toolbar" id="wordToolbar">
-          <button type="button" data-word-cmd="bold"><b>B</b> Đậm</button>
-          <button type="button" data-word-cmd="italic"><i>I</i> Nghiêng</button>
-          <button type="button" data-word-cmd="underline"><u>U</u> Gạch chân</button>
-          <button type="button" data-word-align="left">Căn trái</button>
-          <button type="button" data-word-align="center">Căn giữa</button>
-          <button type="button" data-word-align="justify">Căn đều</button>
+          <button type="button" data-word-cmd="bold"><b>B</b> Đậm</button><button type="button" data-word-cmd="italic"><i>I</i> Nghiêng</button><button type="button" data-word-cmd="underline"><u>U</u> Gạch chân</button>
+          <button type="button" data-word-align="left">Căn trái</button><button type="button" data-word-align="center">Căn giữa</button><button type="button" data-word-align="justify">Căn đều</button>
         </div>
-        <div class="lab-paper" id="wordPaper" contenteditable="true" data-bold="0" data-align="left">
-          <h2 id="wordHeading" class="word-heading align-left">BÁO CÁO THỰC HÀNH TIN HỌC ĐẠI CƯƠNG</h2>
-          <p>Họ và tên sinh viên: ${esc(currentUser().name)} · Lớp: ${esc(currentUser().className || 'THVP-01')}</p>
-          <p>Nội dung thực hành: Chuẩn hóa phông chữ, căn lề đoạn văn và định dạng tiêu đề báo cáo khoa học.</p>
-        </div>
-        <div class="action-wrap">
-          <button class="btn btn-primary" id="checkWordLabBtn">Kiểm tra & Nộp bài Word →</button>
-        </div>
-      </div>
+        <div class="lab-paper" id="wordPaper" contenteditable="true" data-bold="0" data-align="left"><h2 id="wordHeading" class="word-heading align-left">BÁO CÁO THỰC HÀNH TIN HỌC ĐẠI CƯƠNG</h2><p>Họ và tên: ${esc(user.name)} · Lớp: ${esc(user.className || 'THVP-01')}</p><p>Chủ đề: Chuẩn hóa văn bản và trình bày báo cáo.</p></div>
+        <button class="btn btn-primary top-gap" id="checkWordLabBtn">Kiểm tra tiêu đề và nộp bài →</button>
+      </div>`;
+    if (exercise.id === 'lab-excel-01') return `
+      <div class="lab-workspace"><h4>Mô phỏng Excel</h4><div class="table-wrap"><table class="excel-grid" id="excelLabTable"><thead><tr><th>STT</th><th>Sản phẩm</th><th>Số lượng</th><th>Đơn giá (VNĐ)</th><th>Thành tiền (VNĐ)</th></tr></thead><tbody>
+        <tr><td>1</td><td>Chuột không dây</td><td contenteditable="true" data-col="qty">5</td><td contenteditable="true" data-col="price">250000</td><td data-col="total" data-raw="1250000">1.250.000</td></tr>
+        <tr><td>2</td><td>Bàn phím cơ</td><td contenteditable="true" data-col="qty">3</td><td contenteditable="true" data-col="price">650000</td><td data-col="total" data-raw="1950000">1.950.000</td></tr>
+        <tr><td>3</td><td>Tai nghe học tập</td><td contenteditable="true" data-col="qty">4</td><td contenteditable="true" data-col="price">320000</td><td data-col="total" data-raw="1280000">1.280.000</td></tr>
+      </tbody><tfoot><tr><th colspan="4" class="align-right">TỔNG CỘNG (=SUM):</th><th id="excelGrandTotal" data-raw="4480000">4.480.000</th></tr></tfoot></table></div><div class="action-wrap"><button class="btn btn-light" id="calcExcelLabBtn">ƒx Tính công thức tự động</button><button class="btn btn-primary" id="submitExcelLabBtn">Kiểm tra và nộp bài →</button></div></div>`;
+    if (exercise.id === 'lab-ppt-01') return `
+      <div class="lab-workspace"><h4>Mô phỏng PowerPoint</h4><div class="form-grid form-grid-spaced"><div class="field"><label for="pptTitleInput">Tiêu đề slide</label><input id="pptTitleInput" value="${esc(pptSlide.title)}"></div><div class="field"><label for="pptSubInput">Phụ đề / Thông tin nhóm</label><input id="pptSubInput" value="${esc(pptSlide.subtitle)}"></div></div><div class="slide-preview theme-${pptSlide.theme}" id="pptPreviewBox"><h2>${esc(pptSlide.title)}</h2><p>${esc(pptSlide.subtitle)}</p></div><div class="action-wrap"><button class="btn btn-outline" id="switchPptThemeBtn">🎨 Đổi bảng màu</button><button class="btn btn-primary" id="submitPptLabBtn">Nộp slide mở đầu →</button></div></div>`;
+    return '';
+  }
 
-      <div class="content-card">
-        <div class="panel-head"><h3>2. Microsoft Excel Lab – Bảng tính doanh thu tự động</h3><span class="tag green">Excel</span></div>
-        <div class="lab-task"><b>Yêu cầu:</b><p>Bạn có thể chỉnh sửa trực tiếp các ô <b>Số lượng</b> và <b>Đơn giá</b> (nhập số thuần), sau đó nhấn <b>Tính công thức & Kiểm tra</b>.</p></div>
-        <div class="table-wrap">
-          <table class="excel-grid" id="excelLabTable">
-            <thead><tr><th>STT</th><th>Sản phẩm</th><th>Số lượng</th><th>Đơn giá (VNĐ)</th><th>Thành tiền (VNĐ)</th></tr></thead>
-            <tbody>
-              <tr><td>1</td><td>Chuột không dây</td><td contenteditable="true" data-col="qty">5</td><td contenteditable="true" data-col="price">250000</td><td data-col="total" data-raw="1250000">1.250.000</td></tr>
-              <tr><td>2</td><td>Bàn phím cơ</td><td contenteditable="true" data-col="qty">3</td><td contenteditable="true" data-col="price">650000</td><td data-col="total" data-raw="1950000">1.950.000</td></tr>
-              <tr><td>3</td><td>Tai nghe học tập</td><td contenteditable="true" data-col="qty">4</td><td contenteditable="true" data-col="price">320000</td><td data-col="total" data-raw="1280000">1.280.000</td></tr>
-            </tbody>
-            <tfoot><tr><th colspan="4" class="align-right">TỔNG CỘNG (=SUM):</th><th id="excelGrandTotal" data-raw="4480000">4.480.000</th></tr></tfoot>
-          </table>
-        </div>
-        <div class="action-wrap">
-          <button class="btn btn-light" id="calcExcelLabBtn">ƒx Tính công thức tự động</button>
-          <button class="btn btn-primary" id="submitExcelLabBtn">Kiểm tra & Nộp bài Excel →</button>
-        </div>
-      </div>
+  function practiceView() {
+    const user = currentUser();
+    const practices = getPractices().filter(p => !['pr-word-1', 'pr-excel-1', 'pr-ppt-1'].includes(p.id));
+    const tools = ['Word', 'Excel', 'PowerPoint', 'Bài giảng viên giao'];
+    const activeExercises = labState.tool === 'Bài giảng viên giao'
+      ? []
+      : LAB_EXERCISES.filter(item => item.tool === labState.tool && item.level === labState.level);
+    const submissions = getAllSubmissions();
+    const completed = new Set(submissions.filter(item => item.studentCode === user.code).map(item => item.practiceId));
+    const teacherTasks = practices.filter(item => item.tool === labState.tool || labState.tool === 'Bài giảng viên giao');
 
-      <div class="content-card">
-        <div class="panel-head"><h3>3. PowerPoint Lab – Thiết kế Slide mở đầu</h3><span class="tag orange">PowerPoint</span></div>
-        <div class="form-grid form-grid-spaced">
-          <div class="field"><label>Tiêu đề chính của Slide</label><input id="pptTitleInput" value="${esc(pptSlide.title)}"></div>
-          <div class="field"><label>Phụ đề / Thông tin nhóm</label><input id="pptSubInput" value="${esc(pptSlide.subtitle)}"></div>
+    return `
+      <div class="welcome-row"><div><span class="eyebrow">KHÔNG GIAN THỰC HÀNH</span><h1 class="page-title">Phòng Lab theo cấp độ</h1><p class="sub-title">Chọn phần mềm, chọn cấp độ rồi mở từng nhiệm vụ. Mỗi bài có hướng dẫn, tiêu chí sản phẩm và lỗi cần tránh.</p></div></div>
+      <nav class="lab-section-nav" aria-label="Các khu vực phòng Lab">
+        ${tools.map(tool => `<button type="button" class="lab-section-tab ${labState.tool === tool ? 'active' : ''}" data-lab-tool="${esc(tool)}" aria-pressed="${labState.tool === tool}">${tool === 'Bài giảng viên giao' ? '📝 ' : tool === 'Word' ? '📄 ' : tool === 'Excel' ? '📊 ' : '🎞️ '}${esc(tool)}</button>`).join('')}
+      </nav>
+      ${labState.tool !== 'Bài giảng viên giao' ? `
+        <div class="lab-level-nav" aria-label="Cấp độ bài tập">
+          ${['Cơ bản', 'Trung cấp', 'Nâng cao'].map(level => `<button type="button" class="lab-level-tab ${labState.level === level ? 'active' : ''}" data-lab-level="${esc(level)}" aria-pressed="${labState.level === level}">${esc(level)}</button>`).join('')}
         </div>
-        <div class="slide-preview theme-${pptSlide.theme}" id="pptPreviewBox">
-          <h2>${esc(pptSlide.title)}</h2>
-          <p>${esc(pptSlide.subtitle)}</p>
-        </div>
-        <div class="action-wrap">
-          <button class="btn btn-outline" id="switchPptThemeBtn">🎨 Đổi bảng màu Slide</button>
-          <button class="btn btn-primary" id="submitPptLabBtn">Nộp bài thiết kế Slide →</button>
-        </div>
-      </div>
-
-      ${practices.length > 3 ? `
-        <div class="content-card">
-          <h3>Bài thực hành bổ sung từ giảng viên</h3>
-          <div class="mini-grid top-gap">
-            ${practices.slice(3).map(p => `
-              <div class="mini-card">
-                <span class="tag">${esc(p.tool)}</span>
-                <b class="block-top-small">${esc(p.title)}</b>
-                <p>${esc(p.description)}</p>
-                <button class="small-btn" data-quick-submit="${esc(p.id)}">Nộp nhanh bài này →</button>
-              </div>`).join('')}
+        <section class="lab-section-panel">
+          <div class="lab-section-heading"><div><span class="tag ${labState.tool === 'Excel' ? 'green' : labState.tool === 'PowerPoint' ? 'orange' : ''}">${esc(labState.tool)} · ${esc(labState.level)}</span><h2>Nhiệm vụ thực hành</h2><p>${activeExercises.length} bài ở cấp độ này. Mở bài để xem các bước và tiêu chí hoàn thành.</p></div><div class="lab-progress-chip">${activeExercises.filter(item => completed.has(item.id)).length}/${activeExercises.length}<small>đã nộp</small></div></div>
+          <div class="lab-exercise-list">
+            ${activeExercises.map(exercise => `
+              <details class="lab-exercise-card" ${exercise.interactive ? 'open' : ''}>
+                <summary><span class="lab-exercise-number">${esc(exercise.id.slice(-2))}</span><span class="lab-exercise-summary"><b>${esc(exercise.title)}</b><small>${esc(exercise.duration)} · ${esc(exercise.level)}${completed.has(exercise.id) ? ' · Đã nộp' : ''}</small></span><span class="lab-chevron">⌄</span></summary>
+                <div class="lab-exercise-body"><div class="lab-task"><b>Mục tiêu</b><p>${esc(exercise.objective)}</p></div><h4>Các bước thực hiện</h4><ol class="lab-steps">${exercise.steps.map(step => `<li>${esc(step)}</li>`).join('')}</ol><div class="lab-exercise-meta"><div><b>Sản phẩm cần có</b><p>${esc(exercise.deliverable)}</p></div><div><b>Lỗi thường gặp</b><p>${esc(exercise.commonMistake)}</p></div></div>
+                  ${exercise.interactive ? labWorkspace(exercise, user) : `<label class="lab-reflection-label" for="reflection-${esc(exercise.id)}">Ghi chú kết quả / link tệp đã lưu</label><textarea id="reflection-${esc(exercise.id)}" class="lab-reflection" data-lab-reflection="${esc(exercise.id)}" placeholder="Ghi ngắn kết quả, bước bạn đã làm hoặc nơi lưu sản phẩm..."></textarea><button type="button" class="btn btn-primary top-gap-small" data-submit-guided="${esc(exercise.id)}">Gửi bài cho giảng viên →</button>`}
+                </div>
+              </details>`).join('')}
           </div>
-        </div>` : ''}`;
+        </section>` : `
+        <section class="lab-section-panel"><div class="lab-section-heading"><div><span class="tag purple">BÀI TẬP LỚP HỌC</span><h2>Nhiệm vụ do giảng viên giao</h2><p>${teacherTasks.length} nhiệm vụ hiện có. Mở yêu cầu để ghi kết quả và gửi bài.</p></div></div>
+          ${teacherTasks.length ? `<div class="lab-exercise-list">${teacherTasks.map(item => `<details class="lab-exercise-card"><summary><span class="lab-exercise-number">📝</span><span class="lab-exercise-summary"><b>${esc(item.title)}</b><small>${esc(item.tool)} · ${esc(item.level || 'Theo yêu cầu')} · ${esc(item.duration || 'Thời lượng do giảng viên hướng dẫn')}</small></span><span class="lab-chevron">⌄</span></summary><div class="lab-exercise-body"><div class="lab-task"><b>Yêu cầu</b><p>${esc(item.description)}</p></div><label class="lab-reflection-label" for="reflection-${esc(item.id)}">Ghi chú kết quả / link tệp đã lưu</label><textarea id="reflection-${esc(item.id)}" class="lab-reflection" data-lab-reflection="${esc(item.id)}" placeholder="Ghi ngắn kết quả hoặc nơi lưu sản phẩm..."></textarea><button type="button" class="btn btn-primary top-gap-small" data-submit-guided="${esc(item.id)}">Gửi bài cho giảng viên →</button></div></details>`).join('')}</div>` : '<p class="empty-state">Chưa có bài được giao. Khi giảng viên đăng bài, nội dung sẽ xuất hiện tại đây.</p>'}
+        </section>`}
+    `;
   }
 
   function submissionsView() {
@@ -801,8 +782,7 @@
             </tbody>
           </table>
         </div>
-      </div>
-      `;
+      </div>`;
   }
 
   function achievementsView() { return renderRolePage('student', 'achievements'); }
@@ -839,7 +819,8 @@
           <li><b>Bước 3:</b> Luyện tập trực tiếp tại <b>Phòng Lab Word · Excel · PowerPoint</b> và nộp bài cho giảng viên chấm điểm.</li>
           <li><b>Bước 4:</b> Làm bài <b>Trắc nghiệm 10 câu</b> để đánh giá năng lực tổng hợp của từng chương.</li>
         </ul>
-      </div>`;
+      </div>
+      `;
   }
 
   function renderRolePage(roleName, pageName, extra = {}) {
@@ -884,6 +865,42 @@
   }
 
   function bindPageEvents(route) {
+    $$('[data-lab-tool]').forEach(btn => btn.addEventListener('click', () => {
+      labState.tool = btn.dataset.labTool;
+      renderPage();
+    }));
+    $$('[data-lab-level]').forEach(btn => btn.addEventListener('click', () => {
+      labState.level = btn.dataset.labLevel;
+      renderPage();
+    }));
+    $$('[data-submit-guided]').forEach(btn => btn.addEventListener('click', () => {
+      const itemId = btn.dataset.submitGuided;
+      const exercise = LAB_EXERCISES.find(item => item.id === itemId);
+      const assigned = getPractices().find(item => item.id === itemId);
+      const item = exercise || assigned;
+      if (!item) return;
+      const note = $(`[data-lab-reflection="${itemId}"]`)?.value.trim() || '';
+      if (note.length < 8) {
+        toast('Hãy ghi ngắn kết quả hoặc nơi lưu sản phẩm trước khi gửi.');
+        return;
+      }
+      const user = currentUser();
+      saveSubmission({
+        id: `lab-${user.code}-${itemId}`,
+        student: user.name,
+        studentCode: user.code,
+        practiceId: itemId,
+        practiceTitle: item.title,
+        submittedAt: new Date().toLocaleString('vi-VN'),
+        status: 'Chờ chấm',
+        score: '-',
+        feedback: `Ghi chú của sinh viên: ${note}`
+      });
+      addLog(`Gửi bài thực hành ${item.title}`);
+      toast('Đã gửi bài thực hành cho giảng viên.');
+      renderPage();
+    }));
+
     // Courses page actions
     $$('[data-open-course]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1104,8 +1121,8 @@
         id: 'sub-' + Date.now(),
         student: u.name,
         studentCode: u.code,
-        practiceId: 'pr-word-1',
-        practiceTitle: 'Định dạng văn bản hành chính & tiêu đề báo cáo',
+        practiceId: 'lab-word-01',
+        practiceTitle: 'Chuẩn hóa tiêu đề báo cáo',
         submittedAt: new Date().toLocaleString('vi-VN'),
         status: 'Đã chấm',
         score: '9.5',
@@ -1153,7 +1170,7 @@
         id: 'sub-' + Date.now(),
         student: u.name,
         studentCode: u.code,
-        practiceId: 'pr-excel-1',
+        practiceId: 'lab-excel-01',
         practiceTitle: `Tính thành tiền và tổng doanh thu (Tổng: ${total.toLocaleString('vi-VN')}đ)`,
         submittedAt: new Date().toLocaleString('vi-VN'),
         status: 'Đã chấm',
@@ -1189,7 +1206,7 @@
         id: 'sub-' + Date.now(),
         student: u.name,
         studentCode: u.code,
-        practiceId: 'pr-ppt-1',
+        practiceId: 'lab-ppt-01',
         practiceTitle: `Thiết kế slide: ${pptSlide.title || 'Slide mở đầu'}`,
         submittedAt: new Date().toLocaleString('vi-VN'),
         status: 'Chờ chấm',
@@ -1255,7 +1272,7 @@
         id: 'pr-' + Date.now(),
         title: String(fd.get('title') || '').trim(),
         tool: String(fd.get('tool') || 'Word'),
-        level: 'Nâng cao',
+        level: String(fd.get('level') || 'Cơ bản'),
         duration: '20 phút',
         description: String(fd.get('description') || '').trim()
       });
