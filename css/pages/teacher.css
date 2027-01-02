@@ -3,3 +3,37 @@
 #app[data-role="teacher"] .teacher-assignment-panel .panel-title{margin:0;color:#176b55;font-size:17px}
 #app[data-role="teacher"] .teacher-assignment-panel .empty-state{padding:18px;border:1px dashed #b8d4ca;border-radius:12px;background:#f7fcfa}
 @media(max-width:700px){#app[data-role="teacher"] .teacher-assignment-panel .mini-grid{grid-template-columns:1fr}}
+
+/* Khu vực giảng viên: đọc nhanh hàng đợi chấm và thao tác lớp học. */
+#app[data-role="teacher"] .teacher-assignment-panel,#app[data-role="teacher"] .teacher-lesson-panel{box-shadow:0 12px 32px #183b310c}
+#app[data-role="teacher"] .teacher-assignment-panel form,#app[data-role="teacher"] .teacher-lesson-panel form{gap:16px}
+#app[data-role="teacher"] .teacher-assignment-panel textarea,#app[data-role="teacher"] .teacher-lesson-panel textarea{min-height:120px;line-height:1.65}
+#app[data-role="teacher"] .teacher-assignment-panel input:focus,#app[data-role="teacher"] .teacher-assignment-panel select:focus,#app[data-role="teacher"] .teacher-assignment-panel textarea:focus,#app[data-role="teacher"] .teacher-lesson-panel input:focus,#app[data-role="teacher"] .teacher-lesson-panel textarea:focus{border-color:#59aa8b;box-shadow:0 0 0 3px #159b721c;outline:0}
+#app[data-role="teacher"] .panel:has([data-grade-sub]),#app[data-role="teacher"] .panel:has([data-view-competency]){border-top:3px solid #159b72}
+#app[data-role="teacher"] table tbody tr{transition:background .15s}
+#app[data-role="teacher"] table tbody tr:hover{background:#f6fbf8}
+#app[data-role="teacher"] table td{vertical-align:middle;line-height:1.5}
+#app[data-role="teacher"] [data-grade-sub],#app[data-role="teacher"] [data-view-competency]{white-space:nowrap}
+#app[data-role="teacher"] .teacher-dashboard-panel .history-item{border:1px solid transparent;border-radius:11px;transition:background .16s,border-color .16s;padding:10px}
+#app[data-role="teacher"] .teacher-dashboard-panel .history-item:hover{background:#f5fbf8;border-color:#d9eee5}
+#app[data-role="teacher"] .teacher-dashboard-panel .history-mark{background:#e9f7f0;color:#13865f}
+#app[data-role="teacher"] .teacher-lab-overview{display:grid;gap:16px}
+#app[data-role="teacher"] .teacher-lab-tool{border-top:3px solid #159b72}
+#app[data-role="teacher"] .teacher-lab-tool .panel-head{align-items:center}
+#app[data-role="teacher"] .teacher-lab-tool .panel-head h2{margin:4px 0 0;font-size:17px;color:#244d40}
+#app[data-role="teacher"] .teacher-lab-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#app[data-role="teacher"] .teacher-lab-card{padding:16px;border:1px solid #e3ece8;border-radius:12px;background:linear-gradient(145deg,#fff,#f9fcfa)}
+#app[data-role="teacher"] .teacher-lab-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#app[data-role="teacher"] .teacher-lab-card-top small{color:#78869b}
+#app[data-role="teacher"] .teacher-lab-card h3{margin:12px 0 7px;color:#243b50;font-size:14px;line-height:1.5}
+#app[data-role="teacher"] .teacher-lab-card p{margin:0;color:#68768b;font-size:12px;line-height:1.7}
+#app[data-role="teacher"] .teacher-lab-deliverable{margin-top:12px;padding-top:10px;border-top:1px solid #e9efec;color:#536579;font-size:11px;line-height:1.6}
+#app[data-role="teacher"] .teacher-assignment-panel .field label,#app[data-role="teacher"] .teacher-lesson-panel .field label{font-weight:700;color:#35465a}
+@media(max-width:760px){
+  #app[data-role="teacher"] .teacher-assignment-panel,#app[data-role="teacher"] .teacher-lesson-panel{padding:16px}
+  #app[data-role="teacher"] .teacher-assignment-panel .action-wrap{align-items:stretch;flex-direction:column}
+  #app[data-role="teacher"] .teacher-assignment-panel .action-wrap .btn{width:100%}
+  #app[data-role="teacher"] .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #app[data-role="teacher"] .teacher-lab-cards{grid-template-columns:1fr}
+}
+@media(max-width:480px){#app[data-role="teacher"] .stats-grid{grid-template-columns:1fr}#app[data-role="teacher"] .teacher-dashboard-panel .history-copy{min-width:0}}

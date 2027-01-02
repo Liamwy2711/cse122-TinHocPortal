@@ -82,10 +82,7 @@
   let selectedCourseId = TINHOC_DATA.courses[0].id;
   let selectedLessonId = TINHOC_DATA.courses[0].modules[0].lessons[0].id;
   let quizState = { courseId: TINHOC_DATA.courses[0].id, questions: [], answers: {}, submitted: false };
-  let flashState = { courseId: TINHOC_DATA.courses[0].id, index: 0, flipped: false };
   let peopleFilterText = '';
-  let pptSlide = { title: 'Báo cáo Ứng dụng Tin học Đại cương', subtitle: 'Nhóm sinh viên lớp THVP-01 · Năm học 2026', theme: 0 };
-  let labState = { tool: 'Word', level: 'Cơ bản' };
 
   const PPT_THEMES = [
     'linear-gradient(135deg,#183a86,#5279dc)',
@@ -100,7 +97,7 @@
     courses: { label: 'Bài giảng', roles: ['student', 'teacher', 'admin'] },
     lesson: { label: 'Bài giảng', roles: ['student', 'teacher', 'admin'] },
     flashcards: { label: 'Flashcard ôn tập', roles: ['student'] },
-    quiz: { label: 'Trắc nghiệm kiến thức', roles: ['student', 'teacher'] },
+    quiz: { label: 'Trắc nghiệm kiến thức', roles: ['student'] },
     practice: { label: 'Phòng thực hành', roles: ['student', 'teacher'] },
     submissions: { label: 'Bài nộp & Chấm điểm', roles: ['student', 'teacher'] },
     assignments: { label: 'Quản lý bài tập', roles: ['teacher'] },
@@ -243,45 +240,12 @@
 
   // Real-time computed student competency summary (fixes disconnected hardcoded arrays)
   function computeStudentAnalytics() {
-    const users = getUsers().filter(u => u.role === 'student');
-    const allSubs = store.get('globalSubmissions', TINHOC_DATA.submissions, 'teacher');
-    const totalLessonsCount = allLessonsFlat().length;
-
-    return users.map(u => {
-      const emailKey = (u.email || '').toLowerCase();
-      const prog = store.get('progress', null, 'student', emailKey);
-      const qHist = store.get('quizHistory', [], 'student', emailKey);
-      const userSubs = allSubs.filter(s => s.studentCode === u.code || (s.student && s.student.toLowerCase() === u.name.toLowerCase()));
-      const gradedSubs = userSubs.filter(s => s.status === 'Đã chấm' && !isNaN(parseFloat(s.score)));
-
-      const lessonPct = prog
-        ? Math.min(100, Math.round((prog.completedLessons.length / totalLessonsCount) * 100))
-        : (u.progress || 0);
-
-      let avgScore = 0;
-      const scores = [];
-      qHist.forEach(q => { if (typeof q.score10 === 'number') scores.push(q.score10); });
-      gradedSubs.forEach(s => scores.push(parseFloat(s.score)));
-      if (scores.length) {
-        avgScore = +(scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1);
-      } else {
-        avgScore = +(6.2 + ((u.progress || 50) / 100) * 3.2).toFixed(1);
-      }
-
-      const needSupport = lessonPct < 50 || avgScore < 6.5;
-      return {
-        id: u.id,
-        code: u.code,
-        name: u.name,
-        email: u.email,
-        className: u.className || 'THVP-01',
-        lessonPct,
-        avgScore,
-        submittedCount: userSubs.length,
-        quizCount: qHist.length,
-        statusLabel: needSupport ? 'Cần hỗ trợ' : (avgScore >= 8.5 ? 'Xuất sắc' : 'Đạt chuẩn'),
-        needSupport
-      };
+    return window.TP_ANALYTICS.computeStudentAnalytics({
+      users: getUsers(),
+      submissions: store.get('globalSubmissions', TINHOC_DATA.submissions, 'teacher'),
+      totalLessons: allLessonsFlat().length,
+      getProgress: email => store.get('progress', null, 'student', (email || '').toLowerCase()),
+      getQuizHistory: email => store.get('quizHistory', [], 'student', (email || '').toLowerCase())
     });
   }
 
@@ -570,6 +534,7 @@
   }
 
   function labWorkspace(exercise, user) {
+    const pptSlide = window.TP_ROLE_PAGES.student.getPptSlide();
     if (exercise.id === 'lab-word-01') return `
       <div class="lab-workspace">
         <h4>Mô phỏng Word</h4>
@@ -592,6 +557,7 @@
   }
 
   function practiceView() {
+    const labState = window.TP_ROLE_PAGES.student.getLabState();
     const user = currentUser();
     const practices = getPractices().filter(p => !['pr-word-1', 'pr-excel-1', 'pr-ppt-1'].includes(p.id));
     const tools = ['Word', 'Excel', 'PowerPoint', 'Bài giảng viên giao'];
@@ -681,7 +647,7 @@
     return renderer({
       esc, currentUser, getCurrentUser: currentUser, getProgress, getChapterPass, getQuizHistory,
       getPractices, getUsers, getLogs, getAllSubmissions, allLessonsFlat,
-      computeStudentAnalytics, TINHOC_DATA, STUDENT_FLASHCARDS, saveProgress, ...extra
+      computeStudentAnalytics, TINHOC_DATA, STUDENT_FLASHCARDS, LAB_EXERCISES, saveProgress, ...extra
     });
   }
 
@@ -698,9 +664,9 @@
       dashboard: dashboardView,
       courses: coursesView,
       lesson: lessonView,
-      flashcards: () => renderRolePage('student', 'flashcards', { flashState }),
+      flashcards: () => renderRolePage('student', 'flashcards'),
       quiz: quizView,
-      practice: practiceView,
+      practice: () => role === 'teacher' ? renderRolePage('teacher', 'practice') : practiceView(),
       submissions: submissionsView,
       assignments: assignmentsView,
       lessonsAdmin: lessonsAdminView,
@@ -718,18 +684,18 @@
       getAllSubmissions, openModal, esc, saveSubmission, addLog, closeModal, toast, renderPage,
       getPractices, savePractices, TINHOC_DATA, getUsers, saveUsers, getFilterText: () => peopleFilterText,
       setFilterText: value => { peopleFilterText = value; }, renderPeople: value => { peopleFilterText = value; renderPage(); },
-      computeStudentAnalytics, getFlashState: () => flashState, setFlashState: next => { flashState = next; },
+      computeStudentAnalytics,
       getProgress, saveProgress
     });
   }
 
   function bindPageEvents(route) {
     $$('[data-lab-tool]').forEach(btn => btn.addEventListener('click', () => {
-      labState.tool = btn.dataset.labTool;
+      window.TP_ROLE_PAGES.student.setLabState({ tool: btn.dataset.labTool });
       renderPage();
     }));
     $$('[data-lab-level]').forEach(btn => btn.addEventListener('click', () => {
-      labState.level = btn.dataset.labLevel;
+      window.TP_ROLE_PAGES.student.setLabState({ level: btn.dataset.labLevel });
       renderPage();
     }));
     $$('[data-submit-guided]').forEach(btn => btn.addEventListener('click', () => {
@@ -1013,17 +979,19 @@
 
     // PowerPoint Lab
     $('#pptTitleInput')?.addEventListener('input', e => {
-      pptSlide.title = e.target.value;
+      window.TP_ROLE_PAGES.student.setPptSlide({ title: e.target.value });
       const h2 = $('#pptPreviewBox h2');
-      if (h2) h2.textContent = pptSlide.title;
+      if (h2) h2.textContent = e.target.value;
     });
     $('#pptSubInput')?.addEventListener('input', e => {
-      pptSlide.subtitle = e.target.value;
+      window.TP_ROLE_PAGES.student.setPptSlide({ subtitle: e.target.value });
       const p = $('#pptPreviewBox p');
-      if (p) p.textContent = pptSlide.subtitle;
+      if (p) p.textContent = e.target.value;
     });
     $('#switchPptThemeBtn')?.addEventListener('click', () => {
+      const pptSlide = window.TP_ROLE_PAGES.student.getPptSlide();
       pptSlide.theme = (pptSlide.theme + 1) % PPT_THEMES.length;
+      window.TP_ROLE_PAGES.student.setPptSlide({ theme: pptSlide.theme });
       const box = $('#pptPreviewBox');
       if (box) {
         box.classList.remove('theme-0', 'theme-1', 'theme-2', 'theme-3');
@@ -1032,6 +1000,7 @@
     });
     $('#submitPptLabBtn')?.addEventListener('click', () => {
       const u = currentUser();
+      const pptSlide = window.TP_ROLE_PAGES.student.getPptSlide();
       saveSubmission({
         id: 'sub-' + Date.now(),
         student: u.name,
