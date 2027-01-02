@@ -1,6 +1,28 @@
 (() => {
   window.TP_ROLE_PAGES ||= {};
   window.TP_ROLE_PAGES.student = {
+    bindPage(route, context) {
+      if (route === 'flashcards') this.bindFlashcards(context);
+    },
+    menu: [
+      { caption: 'HỌC TẬP', items: [
+        { route: 'dashboard', icon: '⊞', text: 'Tổng quan học tập' },
+        { route: 'courses', icon: '📚', text: 'Bài giảng' },
+        { route: 'flashcards', icon: '🗂️', text: 'Flashcard ghi nhớ' }
+      ]},
+      { caption: 'LUYỆN TẬP & ĐÁNH GIÁ', items: [
+        { route: 'quiz', icon: '✅', text: 'Trắc nghiệm chương' },
+        { route: 'practice', icon: '⌘', text: 'Phòng thực hành Lab' },
+        { route: 'submissions', icon: '📤', text: 'Bài thực hành đã nộp' },
+        { route: 'achievements', icon: '🏆', text: 'Huy hiệu & XP' }
+      ]}
+    ],
+    submissions({ getAllSubmissions, esc }) {
+      const items = getAllSubmissions();
+      return `
+        <div class="welcome-row"><div><span class="eyebrow">SẢN PHẨM HỌC TẬP</span><h1 class="page-title">Bài thực hành đã nộp</h1><p class="sub-title">Theo dõi trạng thái, điểm số và nhận xét cho các bài bạn gửi.</p></div></div>
+        <section class="panel"><div class="table-wrap"><table><thead><tr><th>Bài thực hành</th><th>Thời gian nộp</th><th>Trạng thái</th><th>Điểm</th><th>Nhận xét</th></tr></thead><tbody>${items.length ? items.map(item => `<tr><td>${esc(item.practiceTitle)}</td><td>${esc(item.submittedAt)}</td><td><span class="status ${item.status === 'Đã chấm' ? '' : 'pending'}">${esc(item.status)}</span></td><td><b>${esc(item.score)}</b></td><td>${esc(item.feedback || 'Chưa có nhận xét')}</td></tr>`).join('') : '<tr><td colspan="5" class="align-center empty-state">Bạn chưa nộp bài thực hành nào.</td></tr>'}</tbody></table></div></section>`;
+    },
     dashboard({ getCurrentUser, getProgress, allLessonsFlat, getQuizHistory, getAllSubmissions, TINHOC_DATA, esc }) {
       const user = getCurrentUser();
       const progress = getProgress();
