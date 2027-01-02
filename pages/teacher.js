@@ -24,6 +24,7 @@
           <form id="createPracticeForm" class="form-grid top-gap">
             <div class="field"><label>Tên bài thực hành</label><input name="title" required placeholder="Ví dụ: Lập bảng thống kê điểm bằng hàm IF và COUNTIF"></div>
             <div class="field"><label>Công cụ phần mềm</label><select name="tool"><option>Word</option><option>Excel</option><option>PowerPoint</option></select></div>
+            <div class="field"><label>Cấp độ</label><select name="level"><option>Cơ bản</option><option>Trung cấp</option><option>Nâng cao</option></select></div>
             <div class="field full"><label>Mô tả yêu cầu chi tiết</label><textarea name="description" required placeholder="Nhập hướng dẫn các bước thực hiện cho sinh viên..."></textarea></div>
             <div class="field full"><button type="submit" class="btn btn-primary fit-content">+ Đăng bài thực hành</button></div>
           </form>

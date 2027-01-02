@@ -31,6 +31,8 @@ TinHocPortal là nguyên mẫu web frontend nhiều vai trò dành cho môn Tin 
 
 Giáo trình hiện có 8 chương, 24 bài và 72 chủ đề học. Nội dung bao gồm nền tảng máy tính, hệ điều hành và quản lý tệp; Word, Excel, PowerPoint; Internet, mạng và cộng tác; an toàn thông tin; tư duy thuật toán; cùng quy trình dữ liệu và ứng dụng phổ thông. Mỗi chủ đề có bài giảng nhiều đoạn, ví dụ, lưu ý và hoạt động vận dụng; bài cuối về thuật toán có phân rã vấn đề, giả mã, lưu đồ, ca kiểm thử và gỡ lỗi. Nguồn đại học được liệt kê cuối trang **Danh sách chương** và tại [docs/references.md](docs/references.md); bài học được tổng hợp và diễn giải để học ngay trong hệ thống.
 
+Phòng Lab được chia theo Word, Excel, PowerPoint và bài giảng viên giao. Có 12 nhiệm vụ ở ba cấp độ; ba bài cơ bản có vùng mô phỏng trực tiếp, các bài còn lại có bước làm, sản phẩm cần nộp và lỗi thường gặp.
+
 ## Chạy backend OpenAI cục bộ
 
 Backend dùng Node.js 20.6 trở lên và OpenAI Responses API. API key chỉ được đọc từ biến môi trường phía máy chủ, không đặt trong mã trình duyệt.
