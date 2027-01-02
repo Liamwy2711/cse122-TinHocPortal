@@ -478,123 +478,6 @@
     }
   }
 
-  function quizView() {
-    ensureQuizQuestions(quizState.courseId);
-    const course = TINHOC_DATA.courses.find(c => c.id === quizState.courseId) || TINHOC_DATA.courses[0];
-    let correctCount = 0;
-    if (quizState.submitted) {
-      quizState.questions.forEach((q, idx) => {
-        if (Number(quizState.answers[idx]) === q.answer) correctCount++;
-      });
-    }
-    const score10 = quizState.questions.length ? +((correctCount / quizState.questions.length) * 10).toFixed(1) : 0;
-
-    return `
-      <div class="welcome-row">
-        <div>
-          <span class="eyebrow">ĐÁNH GIÁ KIẾN THỨC</span>
-          <h1 class="page-title">Trắc nghiệm theo chương</h1>
-          <p class="sub-title">Hệ thống chọn ngẫu nhiên 10 câu hỏi và chấm điểm tự động kèm giải thích.</p>
-        </div>
-      </div>
-      <div class="toolbar">
-        <select id="quizCourseSelect" class="control course-select">
-          ${TINHOC_DATA.courses.map(c => `<option value="${esc(c.id)}" ${c.id === course.id ? 'selected' : ''}>${esc(c.code)} – ${esc(c.title)}</option>`).join('')}
-        </select>
-        <button class="btn btn-outline" id="resetQuizBtn">↻ Đổi bộ đề mới</button>
-      </div>
-      ${quizState.submitted ? `
-        <div class="panel panel-success-note">
-          <h3>Kết quả bài làm: ${correctCount}/${quizState.questions.length} câu đúng (${score10}/10 điểm)</h3>
-          <p class="muted compact-top">Điểm số đã được lưu vào lịch sử học tập và hồ sơ phân tích năng lực.</p>
-        </div>` : ''}
-      <div class="quiz-card">
-        ${quizState.questions.map((q, idx) => {
-          const picked = quizState.answers[idx];
-          const isRight = Number(picked) === q.answer;
-          return `
-            <div class="content-card">
-              <b>Câu ${idx + 1}: ${esc(q.q)}</b>
-              <div class="top-gap-small">
-                ${q.options.map((opt, oIdx) => `
-                  <label class="quiz-option">
-                    <input type="radio" name="quiz_q_${idx}" value="${oIdx}" ${Number(picked) === oIdx ? 'checked' : ''} ${quizState.submitted ? 'disabled' : ''}>
-                    <span>${esc(opt)}</span>
-                  </label>`).join('')}
-              </div>
-              ${quizState.submitted ? `
-                <div class="feedback ${isRight ? 'good' : 'bad'}">
-                  <b>${isRight ? '✓ Chính xác!' : `✕ Chưa đúng (Đáp án đúng: ${esc(q.options[q.answer])})`}</b><br>
-                  ${esc(q.explain)}
-                </div>` : ''}
-            </div>`;
-        }).join('')}
-        ${!quizState.submitted ? `<button class="btn btn-primary btn-large" id="submitQuizBtn">Nộp bài & Xem điểm →</button>` : ''}
-      </div>`;
-  }
-
-  function labWorkspace(exercise, user) {
-    const pptSlide = window.TP_ROLE_PAGES.student.getPptSlide();
-    if (exercise.id === 'lab-word-01') return `
-      <div class="lab-workspace">
-        <h4>Mô phỏng Word</h4>
-        <div class="lab-toolbar" id="wordToolbar">
-          <button type="button" data-word-cmd="bold"><b>B</b> Đậm</button><button type="button" data-word-cmd="italic"><i>I</i> Nghiêng</button><button type="button" data-word-cmd="underline"><u>U</u> Gạch chân</button>
-          <button type="button" data-word-align="left">Căn trái</button><button type="button" data-word-align="center">Căn giữa</button><button type="button" data-word-align="justify">Căn đều</button>
-        </div>
-        <div class="lab-paper" id="wordPaper" contenteditable="true" data-bold="0" data-align="left"><h2 id="wordHeading" class="word-heading align-left">BÁO CÁO THỰC HÀNH TIN HỌC ĐẠI CƯƠNG</h2><p>Họ và tên: ${esc(user.name)} · Lớp: ${esc(user.className || 'THVP-01')}</p><p>Chủ đề: Chuẩn hóa văn bản và trình bày báo cáo.</p></div>
-        <button class="btn btn-primary top-gap" id="checkWordLabBtn">Kiểm tra tiêu đề và nộp bài →</button>
-      </div>`;
-    if (exercise.id === 'lab-excel-01') return `
-      <div class="lab-workspace"><h4>Mô phỏng Excel</h4><div class="table-wrap"><table class="excel-grid" id="excelLabTable"><thead><tr><th>STT</th><th>Sản phẩm</th><th>Số lượng</th><th>Đơn giá (VNĐ)</th><th>Thành tiền (VNĐ)</th></tr></thead><tbody>
-        <tr><td>1</td><td>Chuột không dây</td><td contenteditable="true" data-col="qty">5</td><td contenteditable="true" data-col="price">250000</td><td data-col="total" data-raw="1250000">1.250.000</td></tr>
-        <tr><td>2</td><td>Bàn phím cơ</td><td contenteditable="true" data-col="qty">3</td><td contenteditable="true" data-col="price">650000</td><td data-col="total" data-raw="1950000">1.950.000</td></tr>
-        <tr><td>3</td><td>Tai nghe học tập</td><td contenteditable="true" data-col="qty">4</td><td contenteditable="true" data-col="price">320000</td><td data-col="total" data-raw="1280000">1.280.000</td></tr>
-      </tbody><tfoot><tr><th colspan="4" class="align-right">TỔNG CỘNG (=SUM):</th><th id="excelGrandTotal" data-raw="4480000">4.480.000</th></tr></tfoot></table></div><div class="action-wrap"><button class="btn btn-light" id="calcExcelLabBtn">ƒx Tính công thức tự động</button><button class="btn btn-primary" id="submitExcelLabBtn">Kiểm tra và nộp bài →</button></div></div>`;
-    if (exercise.id === 'lab-ppt-01') return `
-      <div class="lab-workspace"><h4>Mô phỏng PowerPoint</h4><div class="form-grid form-grid-spaced"><div class="field"><label for="pptTitleInput">Tiêu đề slide</label><input id="pptTitleInput" value="${esc(pptSlide.title)}"></div><div class="field"><label for="pptSubInput">Phụ đề / Thông tin nhóm</label><input id="pptSubInput" value="${esc(pptSlide.subtitle)}"></div></div><div class="slide-preview theme-${pptSlide.theme}" id="pptPreviewBox"><h2>${esc(pptSlide.title)}</h2><p>${esc(pptSlide.subtitle)}</p></div><div class="action-wrap"><button class="btn btn-outline" id="switchPptThemeBtn">🎨 Đổi bảng màu</button><button class="btn btn-primary" id="submitPptLabBtn">Nộp slide mở đầu →</button></div></div>`;
-    return '';
-  }
-
-  function practiceView() {
-    const labState = window.TP_ROLE_PAGES.student.getLabState();
-    const user = currentUser();
-    const practices = getPractices().filter(p => !['pr-word-1', 'pr-excel-1', 'pr-ppt-1'].includes(p.id));
-    const tools = ['Word', 'Excel', 'PowerPoint', 'Bài giảng viên giao'];
-    const activeExercises = labState.tool === 'Bài giảng viên giao'
-      ? []
-      : LAB_EXERCISES.filter(item => item.tool === labState.tool && item.level === labState.level);
-    const submissions = getAllSubmissions();
-    const completed = new Set(submissions.filter(item => item.studentCode === user.code).map(item => item.practiceId));
-    const teacherTasks = practices.filter(item => item.tool === labState.tool || labState.tool === 'Bài giảng viên giao');
-
-    return `
-      <div class="welcome-row"><div><span class="eyebrow">KHÔNG GIAN THỰC HÀNH</span><h1 class="page-title">Phòng Lab theo cấp độ</h1><p class="sub-title">Chọn phần mềm, chọn cấp độ rồi mở từng nhiệm vụ. Mỗi bài có hướng dẫn, tiêu chí sản phẩm và lỗi cần tránh.</p></div></div>
-      <nav class="lab-section-nav" aria-label="Các khu vực phòng Lab">
-        ${tools.map(tool => `<button type="button" class="lab-section-tab ${labState.tool === tool ? 'active' : ''}" data-lab-tool="${esc(tool)}" aria-pressed="${labState.tool === tool}">${tool === 'Bài giảng viên giao' ? '📝 ' : tool === 'Word' ? '📄 ' : tool === 'Excel' ? '📊 ' : '🎞️ '}${esc(tool)}</button>`).join('')}
-      </nav>
-      ${labState.tool !== 'Bài giảng viên giao' ? `
-        <div class="lab-level-nav" aria-label="Cấp độ bài tập">
-          ${['Cơ bản', 'Trung cấp', 'Nâng cao'].map(level => `<button type="button" class="lab-level-tab ${labState.level === level ? 'active' : ''}" data-lab-level="${esc(level)}" aria-pressed="${labState.level === level}">${esc(level)}</button>`).join('')}
-        </div>
-        <section class="lab-section-panel">
-          <div class="lab-section-heading"><div><span class="tag ${labState.tool === 'Excel' ? 'green' : labState.tool === 'PowerPoint' ? 'orange' : ''}">${esc(labState.tool)} · ${esc(labState.level)}</span><h2>Nhiệm vụ thực hành</h2><p>${activeExercises.length} bài ở cấp độ này. Mở bài để xem các bước và tiêu chí hoàn thành.</p></div><div class="lab-progress-chip">${activeExercises.filter(item => completed.has(item.id)).length}/${activeExercises.length}<small>đã nộp</small></div></div>
-          <div class="lab-exercise-list">
-            ${activeExercises.map(exercise => `
-              <details class="lab-exercise-card" ${exercise.interactive ? 'open' : ''}>
-                <summary><span class="lab-exercise-number">${esc(exercise.id.slice(-2))}</span><span class="lab-exercise-summary"><b>${esc(exercise.title)}</b><small>${esc(exercise.duration)} · ${esc(exercise.level)}${completed.has(exercise.id) ? ' · Đã nộp' : ''}</small></span><span class="lab-chevron">⌄</span></summary>
-                <div class="lab-exercise-body"><div class="lab-task"><b>Mục tiêu</b><p>${esc(exercise.objective)}</p></div><h4>Các bước thực hiện</h4><ol class="lab-steps">${exercise.steps.map(step => `<li>${esc(step)}</li>`).join('')}</ol><div class="lab-exercise-meta"><div><b>Sản phẩm cần có</b><p>${esc(exercise.deliverable)}</p></div><div><b>Lỗi thường gặp</b><p>${esc(exercise.commonMistake)}</p></div></div>
-                  ${exercise.interactive ? labWorkspace(exercise, user) : `<label class="lab-reflection-label" for="reflection-${esc(exercise.id)}">Ghi chú kết quả / link tệp đã lưu</label><textarea id="reflection-${esc(exercise.id)}" class="lab-reflection" data-lab-reflection="${esc(exercise.id)}" placeholder="Ghi ngắn kết quả, bước bạn đã làm hoặc nơi lưu sản phẩm..."></textarea><button type="button" class="btn btn-primary top-gap-small" data-submit-guided="${esc(exercise.id)}">Gửi bài cho giảng viên →</button>`}
-                </div>
-              </details>`).join('')}
-          </div>
-        </section>` : `
-        <section class="lab-section-panel"><div class="lab-section-heading"><div><span class="tag purple">BÀI TẬP LỚP HỌC</span><h2>Nhiệm vụ do giảng viên giao</h2><p>${teacherTasks.length} nhiệm vụ hiện có. Mở yêu cầu để ghi kết quả và gửi bài.</p></div></div>
-          ${teacherTasks.length ? `<div class="lab-exercise-list">${teacherTasks.map(item => `<details class="lab-exercise-card"><summary><span class="lab-exercise-number">📝</span><span class="lab-exercise-summary"><b>${esc(item.title)}</b><small>${esc(item.tool)} · ${esc(item.level || 'Theo yêu cầu')} · ${esc(item.duration || 'Thời lượng do giảng viên hướng dẫn')}</small></span><span class="lab-chevron">⌄</span></summary><div class="lab-exercise-body"><div class="lab-task"><b>Yêu cầu</b><p>${esc(item.description)}</p></div><label class="lab-reflection-label" for="reflection-${esc(item.id)}">Ghi chú kết quả / link tệp đã lưu</label><textarea id="reflection-${esc(item.id)}" class="lab-reflection" data-lab-reflection="${esc(item.id)}" placeholder="Ghi ngắn kết quả hoặc nơi lưu sản phẩm..."></textarea><button type="button" class="btn btn-primary top-gap-small" data-submit-guided="${esc(item.id)}">Gửi bài cho giảng viên →</button></div></details>`).join('')}</div>` : '<p class="empty-state">Chưa có bài được giao. Khi giảng viên đăng bài, nội dung sẽ xuất hiện tại đây.</p>'}
-        </section>`}
-    `;
-  }
-
   function submissionsView() { return renderRolePage(role, 'submissions'); }
 
   function assignmentsView() { return renderRolePage('teacher', 'assignments'); }
@@ -665,8 +548,8 @@
       courses: coursesView,
       lesson: lessonView,
       flashcards: () => renderRolePage('student', 'flashcards'),
-      quiz: quizView,
-      practice: () => role === 'teacher' ? renderRolePage('teacher', 'practice') : practiceView(),
+      quiz: () => renderRolePage('student', 'quiz', { quizState, ensureQuizQuestions }),
+      practice: () => role === 'teacher' ? renderRolePage('teacher', 'practice') : renderRolePage('student', 'practice'),
       submissions: submissionsView,
       assignments: assignmentsView,
       lessonsAdmin: lessonsAdminView,
@@ -1271,13 +1154,19 @@
     });
   }
 
-  // Boot
-  initAuthAndChrome();
-  mountAiWidget();
-  if (role === 'visitor') {
+  // Load role HTML fragments before opening the SPA.
+  window.TP_ROLE_TEMPLATES.ready.then(() => {
+    initAuthAndChrome();
+    mountAiWidget();
+    if (role === 'visitor') {
+      setScreen('visitor');
+    } else {
+      setScreen('app');
+      renderPage();
+    }
+  }).catch(error => {
+    console.error(error);
     setScreen('visitor');
-  } else {
-    setScreen('app');
-    renderPage();
-  }
+    toast('Không tải được template HTML. Hãy chạy dự án qua Live Server hoặc GitHub Pages.');
+  });
 })();
