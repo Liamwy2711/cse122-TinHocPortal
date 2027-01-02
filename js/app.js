@@ -98,7 +98,7 @@
     dashboard: { label: 'Tổng quan', roles: ['student', 'teacher', 'admin'] },
     courses: { label: 'Bài giảng', roles: ['student', 'teacher', 'admin'] },
     lesson: { label: 'Bài giảng', roles: ['student', 'teacher', 'admin'] },
-    flashcards: { label: 'Flashcard ôn tập', roles: ['student', 'teacher'] },
+    flashcards: { label: 'Flashcard ôn tập', roles: ['student'] },
     quiz: { label: 'Trắc nghiệm kiến thức', roles: ['student', 'teacher'] },
     practice: { label: 'Phòng thực hành', roles: ['student', 'teacher'] },
     submissions: { label: 'Bài nộp & Chấm điểm', roles: ['student', 'teacher'] },
@@ -540,56 +540,6 @@
       </div>`;
   }
 
-  function flashcardsView() {
-    const course = TINHOC_DATA.courses.find(c => c.id === flashState.courseId) || TINHOC_DATA.courses[0];
-    flashState.courseId = course.id;
-    const cards = (TINHOC_DATA.quizzes[course.id] || []).map(q => ({
-      front: q.q,
-      back: `${q.options[q.answer]}\n\nGiải thích: ${q.explain}`
-    }));
-    if (flashState.index >= cards.length) flashState.index = 0;
-    const card = cards[flashState.index] || { front: 'Chưa có thẻ', back: '' };
-    const pct = Math.round(((flashState.index + 1) / Math.max(1, cards.length)) * 100);
-
-    return `
-      <div class="welcome-row">
-        <div>
-          <span class="eyebrow">ÔN TẬP CHỦ ĐỘNG</span>
-          <h1 class="page-title">Flashcard ghi nhớ nhanh</h1>
-          <p class="sub-title">Nhấp vào thẻ để lật xem đáp án và giải thích chi tiết.</p>
-        </div>
-      </div>
-      <div class="flash-toolbar">
-        <div class="field">
-          <label>Chọn chương ôn tập</label>
-          <select id="flashCourseSelect">
-            ${TINHOC_DATA.courses.map(c => `<option value="${esc(c.id)}" ${c.id === course.id ? 'selected' : ''}>${esc(c.code)} – ${esc(c.title)}</option>`).join('')}
-          </select>
-        </div>
-        <div class="flash-summary">
-          <span>Thẻ hiện tại: <b>${flashState.index + 1}/${cards.length}</b></span>
-          <span>Thưởng ôn tập: <b>+5 XP / lượt lật</b></span>
-        </div>
-      </div>
-      <div class="flash-progress">
-        <div><span>Tiến độ bộ thẻ ${esc(course.title)}</span><b>${pct}%</b></div>
-        <progress class="native-progress" max="100" value="${pct}" aria-label="Tiến độ"></progress>
-      </div>
-      <div class="flash-stage">
-        <div class="flash-meta"><span class="tag">${esc(course.code)}</span><span>Nhấn phím Space hoặc nhấp trực tiếp vào thẻ để lật</span></div>
-        <button type="button" class="flash-card ${flashState.flipped ? 'is-flipped' : ''}" id="flipFlashcardBtn">
-          <span class="flash-card-side-label">${flashState.flipped ? 'MẶT SAU · ĐÁP ÁN & GIẢI THÍCH' : 'MẶT TRƯỚC · CÂU HỎI ÔN TẬP'}</span>
-          <strong>${esc(flashState.flipped ? card.back : card.front)}</strong>
-          <small>${flashState.flipped ? 'Nhấp lần nữa để quay lại câu hỏi' : 'Nhấp để lật xem đáp án'}</small>
-        </button>
-        <div class="flash-controls">
-          <button class="btn btn-outline" id="prevFlashBtn">← Thẻ trước</button>
-          <button class="btn btn-light" id="flipFlashBtn2">↻ Lật thẻ</button>
-          <button class="btn btn-primary" id="nextFlashBtn">Thẻ tiếp theo →</button>
-        </div>
-      </div>`;
-  }
-
   function ensureQuizQuestions(courseId) {
     if (quizState.courseId !== courseId || !quizState.questions.length) {
       const bank = [...(TINHOC_DATA.quizzes[courseId] || [])];
@@ -829,7 +779,7 @@
     return renderer({
       esc, currentUser, getCurrentUser: currentUser, getProgress, getChapterPass, getQuizHistory,
       getPractices, getUsers, getLogs, getAllSubmissions, allLessonsFlat,
-      computeStudentAnalytics, TINHOC_DATA, ...extra
+      computeStudentAnalytics, TINHOC_DATA, STUDENT_FLASHCARDS, saveProgress, ...extra
     });
   }
 
@@ -846,7 +796,7 @@
       dashboard: dashboardView,
       courses: coursesView,
       lesson: lessonView,
-      flashcards: flashcardsView,
+      flashcards: () => renderRolePage('student', 'flashcards', { flashState }),
       quiz: quizView,
       practice: practiceView,
       submissions: submissionsView,
@@ -862,6 +812,15 @@
     app.dataset.role = role;
     app.innerHTML = (views[route] || dashboardView)();
     bindPageEvents(route);
+    if (route === 'flashcards' && role === 'student') {
+      window.TP_ROLE_PAGES.student.bindFlashcards({
+        getFlashState: () => flashState,
+        setFlashState: next => { flashState = next; },
+        getProgress,
+        saveProgress,
+        renderPage
+      });
+    }
   }
 
   function bindPageEvents(route) {
@@ -998,35 +957,6 @@
       } else {
         toast(`Bạn đạt ${score}/3 câu. Cần ít nhất 2/3 câu đúng để hoàn thành bài.`);
       }
-      renderPage();
-    });
-
-    // Flashcards
-    $('#flashCourseSelect')?.addEventListener('change', e => {
-      flashState = { courseId: e.target.value, index: 0, flipped: false };
-      renderPage();
-    });
-    const flipAction = () => {
-      flashState.flipped = !flashState.flipped;
-      if (flashState.flipped) {
-        const prog = getProgress();
-        prog.xp += 5;
-        saveProgress(prog);
-      }
-      renderPage();
-    };
-    $('#flipFlashcardBtn')?.addEventListener('click', flipAction);
-    $('#flipFlashBtn2')?.addEventListener('click', flipAction);
-    $('#prevFlashBtn')?.addEventListener('click', () => {
-      const len = (TINHOC_DATA.quizzes[flashState.courseId] || []).length || 1;
-      flashState.index = (flashState.index - 1 + len) % len;
-      flashState.flipped = false;
-      renderPage();
-    });
-    $('#nextFlashBtn')?.addEventListener('click', () => {
-      const len = (TINHOC_DATA.quizzes[flashState.courseId] || []).length || 1;
-      flashState.index = (flashState.index + 1) % len;
-      flashState.flipped = false;
       renderPage();
     });
 
