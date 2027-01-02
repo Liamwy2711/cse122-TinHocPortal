@@ -83,6 +83,7 @@
   let selectedLessonId = TINHOC_DATA.courses[0].modules[0].lessons[0].id;
   let quizState = { courseId: TINHOC_DATA.courses[0].id, questions: [], answers: {}, submitted: false };
   let flashState = { courseId: TINHOC_DATA.courses[0].id, index: 0, flipped: false };
+  let peopleFilterText = '';
   let pptSlide = { title: 'Báo cáo Ứng dụng Tin học Đại cương', subtitle: 'Nhóm sinh viên lớp THVP-01 · Năm học 2026', theme: 0 };
   let labState = { tool: 'Word', level: 'Cơ bản' };
 
@@ -109,44 +110,6 @@
     people: { label: 'Quản lý người dùng', roles: ['admin'] },
     logs: { label: 'Nhật ký hệ thống', roles: ['admin'] },
     help: { label: 'Hướng dẫn & Sao lưu', roles: ['student', 'teacher', 'admin'] }
-  };
-
-  const NAV_MENUS = {
-    student: [
-      { caption: 'HỌC TẬP', items: [
-        { route: 'dashboard', icon: '⊞', text: 'Tổng quan học tập' },
-        { route: 'courses', icon: '📚', text: 'Bài giảng' },
-        { route: 'flashcards', icon: '🗂️', text: 'Flashcard ghi nhớ' }
-      ]},
-      { caption: 'LUYỆN TẬP & ĐÁNH GIÁ', items: [
-        { route: 'quiz', icon: '✅', text: 'Trắc nghiệm chương' },
-        { route: 'practice', icon: '⌘', text: 'Phòng thực hành Lab' },
-        { route: 'submissions', icon: '📤', text: 'Bài thực hành đã nộp' },
-        { route: 'achievements', icon: '🏆', text: 'Huy hiệu & XP' }
-      ]}
-    ],
-    teacher: [
-      { caption: 'GIẢNG DẠY', items: [
-        { route: 'dashboard', icon: '⊞', text: 'Bảng điều khiển GV' },
-        { route: 'courses', icon: '📚', text: 'Bài giảng' },
-        { route: 'lessonsAdmin', icon: '✍️', text: 'Soạn giáo án' },
-        { route: 'assignments', icon: '🧩', text: 'Giao bài thực hành' }
-      ]},
-      { caption: 'ĐÁNH GIÁ LỚP HỌC', items: [
-        { route: 'submissions', icon: '📝', text: 'Chấm bài sinh viên' },
-        { route: 'analysis', icon: '📊', text: 'Phân tích năng lực' },
-        { route: 'practice', icon: '⌘', text: 'Xem trước phòng Lab' }
-      ]}
-    ],
-    admin: [
-      { caption: 'QUẢN TRỊ HỆ THỐNG', items: [
-        { route: 'dashboard', icon: '⊞', text: 'Tổng quan hệ thống' },
-        { route: 'people', icon: '👥', text: 'Tài khoản & Phân quyền' },
-        { route: 'analysis', icon: '📈', text: 'Báo cáo học tập toàn trường' },
-        { route: 'logs', icon: '🛡️', text: 'Nhật ký hoạt động' },
-        { route: 'courses', icon: '📚', text: 'Danh mục chương' }
-      ]}
-    ]
   };
 
   function toast(msg) {
@@ -335,7 +298,7 @@
   function renderNav(activeRoute) {
     const nav = $('#mainNav');
     if (!nav) return;
-    const groups = NAV_MENUS[role] || NAV_MENUS.student;
+    const groups = window.TP_ROLE_PAGES?.[role]?.menu || window.TP_ROLE_PAGES?.student?.menu || [];
     nav.innerHTML = groups.map(g => `
       <span class="nav-caption">${esc(g.caption)}</span>
       ${g.items.map(it => `
@@ -666,78 +629,17 @@
     `;
   }
 
-  function submissionsView() {
-    const subs = getAllSubmissions();
-    return `
-      <div class="welcome-row">
-        <div>
-          <span class="eyebrow">QUẢN LÝ SẢN PHẨM</span>
-          <h1 class="page-title">${role === 'teacher' ? 'Chấm điểm bài thực hành sinh viên' : 'Lịch sử bài thực hành đã nộp'}</h1>
-          <p class="sub-title">Theo dõi trạng thái nộp bài, điểm số và nhận xét chi tiết.</p>
-        </div>
-      </div>
-      <div class="panel">
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Mã SV</th><th>Sinh viên</th><th>Bài thực hành</th><th>Thời gian nộp</th><th>Trạng thái</th><th>Điểm</th><th>Nhận xét</th>${role === 'teacher' ? '<th>Thao tác</th>' : ''}</tr></thead>
-            <tbody>
-              ${subs.length ? subs.map(s => `
-                <tr>
-                  <td><b>${esc(s.studentCode || 'SV')}</b></td>
-                  <td>${esc(s.student)}</td>
-                  <td>${esc(s.practiceTitle)}</td>
-                  <td>${esc(s.submittedAt)}</td>
-                  <td><span class="status ${s.status === 'Đã chấm' ? '' : 'pending'}">${esc(s.status)}</span></td>
-                  <td><b>${esc(s.score)}</b></td>
-                  <td>${esc(s.feedback || '—')}</td>
-                  ${role === 'teacher' ? `<td><button class="small-btn" data-grade-sub="${esc(s.id)}">Chấm điểm</button></td>` : ''}
-                </tr>`).join('') : `<tr><td colspan="8" class="align-center">Chưa có bài nộp nào.</td></tr>`}
-            </tbody>
-          </table>
-        </div>
-      </div>`;
-  }
+  function submissionsView() { return renderRolePage(role, 'submissions'); }
 
   function assignmentsView() { return renderRolePage('teacher', 'assignments'); }
 
   function lessonsAdminView() { return renderRolePage('teacher', 'lessons'); }
 
-  function analysisView() {
-    const analytics = computeStudentAnalytics();
-    return `
-      <div class="welcome-row">
-        <div>
-          <span class="eyebrow">DỮ LIỆU ĐỒNG BỘ THỜI GIAN THỰC</span>
-          <h1 class="page-title">Phân tích năng lực & Cảnh báo học tập</h1>
-          <p class="sub-title">Tổng hợp tự động từ tiến độ bài giảng, kết quả trắc nghiệm và điểm thực hành của từng sinh viên.</p>
-        </div>
-      </div>
-      <div class="panel">
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Mã SV</th><th>Họ và tên</th><th>Lớp</th><th>Tiến độ bài học</th><th>Lượt Quiz</th><th>Bài thực hành</th><th>Điểm TB</th><th>Đánh giá</th><th>Hồ sơ</th></tr></thead>
-            <tbody>
-              ${analytics.map(a => `
-                <tr>
-                  <td><b>${esc(a.code)}</b></td>
-                  <td>${esc(a.name)}</td>
-                  <td>${esc(a.className)}</td>
-                  <td>${a.lessonPct}%</td>
-                  <td>${a.quizCount}</td>
-                  <td>${a.submittedCount}</td>
-                  <td><b>${a.avgScore}</b></td>
-                  <td><span class="status ${a.needSupport ? 'pending' : ''}">${esc(a.statusLabel)}</span></td>
-                  <td><button class="small-btn" data-view-competency="${esc(a.id)}">Xem chi tiết</button></td>
-                </tr>`).join('')}
-            </tbody>
-          </table>
-        </div>
-      </div>`;
-  }
+  function analysisView() { return renderRolePage(role, 'analysis'); }
 
   function achievementsView() { return renderRolePage('student', 'achievements'); }
 
-  function peopleView(filterText = '') { return renderRolePage('admin', 'people', { filterText }); }
+  function peopleView(filterText = peopleFilterText) { return renderRolePage('admin', 'people', { filterText }); }
 
   function logsView() { return renderRolePage('admin', 'logs'); }
 
@@ -812,15 +714,13 @@
     app.dataset.role = role;
     app.innerHTML = (views[route] || dashboardView)();
     bindPageEvents(route);
-    if (route === 'flashcards' && role === 'student') {
-      window.TP_ROLE_PAGES.student.bindFlashcards({
-        getFlashState: () => flashState,
-        setFlashState: next => { flashState = next; },
-        getProgress,
-        saveProgress,
-        renderPage
-      });
-    }
+    window.TP_ROLE_PAGES[role]?.bindPage?.(route, {
+      getAllSubmissions, openModal, esc, saveSubmission, addLog, closeModal, toast, renderPage,
+      getPractices, savePractices, TINHOC_DATA, getUsers, saveUsers, getFilterText: () => peopleFilterText,
+      setFilterText: value => { peopleFilterText = value; }, renderPeople: value => { peopleFilterText = value; renderPage(); },
+      computeStudentAnalytics, getFlashState: () => flashState, setFlashState: next => { flashState = next; },
+      getProgress, saveProgress
+    });
   }
 
   function bindPageEvents(route) {
@@ -1164,163 +1064,6 @@
           feedback: ''
         });
         toast(`Đã nộp bài: ${pr.title}`);
-      });
-    });
-
-    // Teacher grading modal
-    $$('[data-grade-sub]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const sub = getAllSubmissions().find(s => s.id === btn.dataset.gradeSub);
-        if (!sub) return;
-        openModal(
-          `Chấm điểm: ${sub.student}`,
-          `<div class="form-grid">
-            <div class="field"><label>Điểm số (thang 10)</label><input id="gradeScoreInput" type="number" step="0.5" min="0" max="10" value="${sub.score !== '-' ? esc(sub.score) : '8.5'}"></div>
-            <div class="field full"><label>Nhận xét của giảng viên</label><textarea id="gradeFeedbackInput">${esc(sub.feedback || 'Hoàn thành tốt yêu cầu thực hành.')}</textarea></div>
-          </div>`,
-          `<button type="button" class="btn btn-primary" id="saveGradeBtn">Lưu điểm</button>`
-        );
-        $('#saveGradeBtn')?.addEventListener('click', () => {
-          sub.score = $('#gradeScoreInput')?.value || '8.5';
-          sub.feedback = $('#gradeFeedbackInput')?.value || '';
-          sub.status = 'Đã chấm';
-          saveSubmission(sub);
-          addLog(`Chấm điểm ${sub.score} cho ${sub.student}`);
-          closeModal();
-          toast('Đã lưu điểm và nhận xét!');
-          renderPage();
-        });
-      });
-    });
-
-    // Teacher create practice & lesson
-    $('#createPracticeForm')?.addEventListener('submit', e => {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const list = getPractices();
-      list.push({
-        id: 'pr-' + Date.now(),
-        title: String(fd.get('title') || '').trim(),
-        tool: String(fd.get('tool') || 'Word'),
-        level: String(fd.get('level') || 'Cơ bản'),
-        duration: '20 phút',
-        description: String(fd.get('description') || '').trim()
-      });
-      savePractices(list);
-      addLog(`Tạo bài thực hành mới: ${fd.get('title')}`);
-      toast('Đã đăng bài thực hành mới!');
-      renderPage();
-    });
-
-    $('#createLessonForm')?.addEventListener('submit', e => {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const course = TINHOC_DATA.courses.find(c => c.id === fd.get('courseId'));
-      if (course) {
-        course.modules[0].lessons.push({
-          id: 'l-custom-' + Date.now(),
-          title: String(fd.get('title') || '').trim(),
-          duration: '15 phút',
-          objectives: String(fd.get('objectives') || '').trim(),
-          content: [String(fd.get('content') || '').trim()],
-          example: 'Áp dụng trực tiếp vào bài tập thực hành trên lớp.',
-          tips: ['Ôn tập lại các bước chính sau giờ học.']
-        });
-        addLog(`Thêm bài giảng vào ${course.code}`);
-        toast('Đã thêm bài giảng vào chương trình!');
-        e.target.reset();
-      }
-    });
-
-    // Competency detail modal (synced with computeStudentAnalytics)
-    $$('[data-view-competency]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const student = computeStudentAnalytics().find(a => a.id === btn.dataset.viewCompetency);
-        if (!student) return;
-        openModal(
-          `Hồ sơ năng lực: ${student.name}`,
-          `<p><b>Mã sinh viên:</b> ${esc(student.code)} · <b>Lớp:</b> ${esc(student.className)}</p>
-           <p><b>Tiến độ học liệu:</b> ${student.lessonPct}%</p>
-           <p><b>Điểm trung bình tổng hợp:</b> ${student.avgScore}/10</p>
-           <p><b>Số lượt trắc nghiệm:</b> ${student.quizCount} · <b>Bài thực hành đã nộp:</b> ${student.submittedCount}</p>
-           <p><b>Khuyến nghị:</b> ${student.needSupport ? 'Cần nhắc nhở hoàn thành thêm bài giảng và luyện tập Lab.' : 'Duy trì nhịp độ học tập tốt, sẵn sàng cho bài đánh giá cuối kỳ.'}</p>`
-        );
-      });
-    });
-
-    // Admin Users management (ID-based operations prevent search-filter index mismatch)
-    $('#userSearchInput')?.addEventListener('input', e => {
-      const val = e.target.value;
-      const app = $('#app');
-      if (app) {
-        app.innerHTML = peopleView(val);
-        bindPageEvents('people');
-        const inp = $('#userSearchInput');
-        if (inp) {
-          inp.focus();
-          inp.setSelectionRange(val.length, val.length);
-        }
-      }
-    });
-
-    $$('[data-toggle-user-id]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const users = getUsers();
-        const u = users.find(x => x.id === btn.dataset.toggleUserId);
-        if (!u) return;
-        u.status = u.status === 'Hoạt động' ? 'Tạm khóa' : 'Hoạt động';
-        saveUsers(users);
-        addLog(`Đổi trạng thái tài khoản ${u.code} sang ${u.status}`);
-        toast(`Đã cập nhật trạng thái: ${u.status}`);
-        renderPage();
-      });
-    });
-
-    $$('[data-delete-user-id]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const users = getUsers();
-        const target = users.find(x => x.id === btn.dataset.deleteUserId);
-        if (!target) return;
-        if (target.email === 'admin@tinhocportal.vn') {
-          toast('Không thể xóa tài khoản quản trị mặc định!');
-          return;
-        }
-        saveUsers(users.filter(x => x.id !== target.id));
-        addLog(`Xóa tài khoản ${target.name} (${target.code})`);
-        toast(`Đã xóa tài khoản ${target.name}`);
-        renderPage();
-      });
-    });
-
-    $('#openAddUserModalBtn')?.addEventListener('click', () => {
-      openModal(
-        'Thêm tài khoản mới',
-        `<div class="form-grid">
-          <div class="field"><label>Họ và tên</label><input id="newUserName" placeholder="Nguyễn Văn B"></div>
-          <div class="field"><label>Email</label><input id="newUserEmail" type="email" placeholder="sinhvien@tinhocportal.vn"></div>
-          <div class="field"><label>Vai trò</label><select id="newUserRole"><option value="student">Sinh viên</option><option value="teacher">Giảng viên</option><option value="admin">Quản trị viên</option></select></div>
-          <div class="field"><label>Lớp / Đơn vị</label><input id="newUserClass" value="THVP-01"></div>
-        </div>`,
-        `<button type="button" class="btn btn-primary" id="confirmAddUserBtn">Tạo tài khoản</button>`
-      );
-      $('#confirmAddUserBtn')?.addEventListener('click', () => {
-        const name = ($('#newUserName')?.value || '').trim();
-        const email = ($('#newUserEmail')?.value || '').trim();
-        const uRole = $('#newUserRole')?.value || 'student';
-        const className = ($('#newUserClass')?.value || 'THVP-01').trim();
-        if (!name || !email) {
-          toast('Vui lòng nhập đầy đủ họ tên và email!');
-          return;
-        }
-        const users = getUsers();
-        const prefix = uRole === 'student' ? 'SV' : uRole === 'teacher' ? 'GV' : 'QT';
-        const code = prefix + String(Math.floor(10000 + Math.random() * 90000));
-        users.push({ id: 'u-' + Date.now(), code, name, email, role: uRole, className, status: 'Hoạt động', progress: 0 });
-        saveUsers(users);
-        addLog(`Tạo tài khoản mới ${name} (${code})`);
-        closeModal();
-        toast(`Đã tạo tài khoản ${name} (${code})`);
-        renderPage();
       });
     });
 
