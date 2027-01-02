@@ -38,27 +38,6 @@
 
   const B = { load, save, parseCsv, toQuestion };
   let courseId = TINHOC_DATA.courses[0].id;
-  function bankSection(esc) {
-    const data = B.load();
-    const questions = data.custom[courseId] || [];
-    const field = (id, label) => `<div class="field"><label for="${id}">${label}</label><input id="${id}"></div>`;
-    return `
-      <div class="welcome-row"><div><h2>Câu hỏi & đề ôn tập</h2><p class="sub-title">Dữ liệu chỉ lưu trên trình duyệt này.</p></div>
-        <select id="bankCourse" class="control course-select">${TINHOC_DATA.courses.map(c => `<option value="${esc(c.id)}" ${c.id === courseId ? 'selected' : ''}>${esc(c.title)}</option>`).join('')}</select></div>
-      <section class="panel"><h3>Tải lên từ tệp CSV</h3>
-        <p>Cột: Câu hỏi, A, B, C, D, Đáp án (A–D), Giải thích. Dòng đầu là tiêu đề. Excel: lưu dạng “CSV UTF-8”.</p>
-        <div class="form-grid">${field('bankExamName', 'Tên đề ôn tập (để trống nếu chỉ thêm câu hỏi)')}<div class="field"><label for="bankFile">Tệp CSV</label><input id="bankFile" type="file" accept=".csv"></div></div>
-        <button class="btn btn-light" id="bankTemplate">Tải tệp mẫu</button></section>
-      <section class="panel"><h3>Thêm một câu hỏi</h3><div class="form-grid">
-        ${field('bankQ', 'Câu hỏi')}${['A', 'B', 'C', 'D'].map(x => field('bank' + x, 'Lựa chọn ' + x)).join('')}
-        <div class="field"><label for="bankAnswer">Đáp án đúng</label><select id="bankAnswer" class="control"><option>A</option><option>B</option><option>C</option><option>D</option></select></div>
-        ${field('bankExplain', 'Giải thích')}</div><button class="btn btn-primary" id="bankAdd">Thêm câu hỏi</button></section>
-      <section class="panel"><h3>Câu hỏi đã thêm (${questions.length})</h3>
-        ${questions.map(q => `<p><label><input type="checkbox" data-bank-pick="${esc(q.id)}"> ${esc(q.q)} <b>(${esc(q.options[q.answer])})</b></label> <button class="small-btn" data-bank-del="${esc(q.id)}">Xóa</button> <button class="small-btn" data-bank-edit="${esc(q.id)}">Sửa</button></p>`).join('') || '<p>Chưa có câu hỏi nào.</p>'}
-        <div class="form-grid">${field('bankPickName', 'Tên đề từ các câu đã chọn')}</div><button class="btn btn-primary" id="bankMake">Tạo đề</button></section>
-      <section class="panel"><h3>Đề ôn tập</h3>
-        ${data.exams.map(e => `<details><summary>${esc(e.title)} · ${e.questions.length} câu (bấm để xem trước)</summary><ol>${e.questions.map(q => `<li>${esc(q.q)}<br>${q.options.map((o, i) => `${'ABCD'[i]}. ${i === q.answer ? `<b>${esc(o)}</b>` : esc(o)}`).join('<br>')}</li>`).join('')}</ol></details><p><button class="small-btn" data-exam-del="${esc(e.id)}">Xóa đề này</button></p>`).join('') || '<p>Chưa có đề nào.</p>'}</section>`;
-    }
   function bindBank({ toast, renderPage, addLog }) {
     const $ = id => document.getElementById(id);
     const commit = (data, message) => {
@@ -146,7 +125,7 @@
     chapters().forEach(({ module }) => { module.lessons = module.lessons.filter(l => !l.id.startsWith('l-custom-')); });
     read(LESSONS).forEach(item => chapters().find(x => x.module.id === item.moduleId)?.module.lessons.push({
       id: item.id, title: item.title, duration: '15 phút', objectives: item.objectives,
-      content: [item.content, ...item.steps.split('\n').filter(v => v.trim()).map((v, i) => `Bước ${i + 1}: ${v.trim()}`)],
+      content: [item.content, ...String(item.steps || '').split('\n').filter(v => v.trim()).map((v, i) => `Bước ${i + 1}: ${v.trim()}`)],
       example: 'Áp dụng trực tiếp vào bài tập thực hành trên lớp.', tips: ['Ôn tập lại các bước chính sau giờ học.']
     }));
   }
@@ -235,13 +214,12 @@
       document.querySelectorAll('[data-grade-sub]').forEach(button => button.addEventListener('click', () => {
         const submission = getAllSubmissions().map(splitNote).find(item => item.id === button.dataset.gradeSub);
         if (!submission) return;
-        openModal(`Chấm điểm: ${submission.student}`, `<div class="form-grid"><div class="field"><label>Điểm số (thang 10)</label><input id="gradeScoreInput" type="number" step="0.5" min="0" max="10" value="${submission.score !== '-' ? esc(submission.score) : ''}"></div>${submission.studentNote ? `<p class="field full"><b>Ghi chú của sinh viên:</b> ${esc(submission.studentNote)}</p>` : ''}<div class="field full"><label>Nhận xét của giảng viên</label><textarea id="gradeFeedbackInput">${esc(submission.feedback || '')}</textarea></div></div>`, '<button type="button" class="btn btn-primary" id="saveGradeBtn">Lưu điểm</button>');
+        openModal(`Chấm điểm: ${submission.student}`, window.TP_ROLE_TEMPLATES.render('teacher', 'grade-modal', { score: submission.score !== '-' ? submission.score : '', studentNote: submission.studentNote, feedback: submission.feedback || '', suggestions: ['Làm tốt, đúng yêu cầu.', 'Sai công thức, hãy kiểm tra lại.', 'Chưa căn lề đúng.', 'Còn thiếu sản phẩm cần nộp.'].map(text => ({ text })) }), window.TP_ROLE_TEMPLATES.render('teacher', 'grade-actions'));
         const box = document.querySelector('#gradeFeedbackInput');
-        ['Làm tốt, đúng yêu cầu.', 'Sai công thức, hãy kiểm tra lại.', 'Chưa căn lề đúng.', 'Còn thiếu sản phẩm cần nộp.'].forEach(text => {
-          const chip = Object.assign(document.createElement('button'), { type: 'button', className: 'small-btn', textContent: text });
-          chip.onclick = () => { box.value = (box.value ? box.value + ' ' : '') + text; };
-          box.parentElement.append(chip);
-        });
+        document.querySelectorAll('[data-feedback-suggestion]').forEach(chip => chip.addEventListener('click', () => {
+          const text = chip.dataset.feedbackSuggestion;
+          box.value = (box.value ? box.value + ' ' : '') + text;
+        }));
         document.querySelector('#saveGradeBtn')?.addEventListener('click', () => {
           const raw = document.querySelector('#gradeScoreInput')?.value ?? '';
           if (raw === '' || !(Number(raw) >= 0 && Number(raw) <= 10)) return toast('Điểm phải từ 0 đến 10.');
@@ -377,4 +355,64 @@
         </section>`;
     }
   };
+  Object.assign(window.TP_ROLE_PAGES.teacher, {
+    submissions({ getAllSubmissions }) {
+      const items = getAllSubmissions().map(splitNote).map(item => ({ ...item, studentCode: item.studentCode || 'SV', statusClass: item.status === 'Đã chấm' ? '' : 'pending', feedback: item.feedback || '—' }));
+      return window.TP_ROLE_TEMPLATES.render('teacher', 'submissions', { items });
+    },
+    practice({ LAB_EXERCISES }) {
+      const items = LAB_EXERCISES.map(item => ({ ...item, levelClass: item.level === 'Nâng cao' ? 'orange' : item.level === 'Trung cấp' ? 'green' : '' }));
+      return window.TP_ROLE_TEMPLATES.render('teacher', 'practice', { items });
+    },
+    analysis({ computeStudentAnalytics }) {
+      const items = computeStudentAnalytics().map(item => ({ ...item, supportClass: item.needSupport ? 'pending' : '' }));
+      return window.TP_ROLE_TEMPLATES.render('teacher', 'analysis', { items });
+    },
+    dashboard({ getCurrentUser, getAllSubmissions, computeStudentAnalytics, getLogs }) {
+      const user = getCurrentUser();
+      const submissions = getAllSubmissions();
+      const analytics = computeStudentAnalytics();
+      return window.TP_ROLE_TEMPLATES.render('teacher', 'dashboard', {
+        roleLabel: user.roleLabel.toUpperCase(), studentCount: analytics.length,
+        average: analytics.length ? (analytics.reduce((sum, item) => sum + item.avgScore, 0) / analytics.length).toFixed(1) : '—',
+        pending: submissions.filter(item => item.status !== 'Đã chấm').length,
+        submissionCount: submissions.length, support: analytics.filter(item => item.needSupport).length,
+        logs: getLogs().slice(0, 5)
+      });
+    },
+    assignments({ getPractices }) {
+      const practices = getPractices().map(item => ({
+        ...item,
+        level: item.level || 'Cơ bản',
+        isSample: SAMPLE.includes(item.id),
+        dueDateDisplay: item.dueDate ? item.dueDate.split('-').reverse().join('/') : ''
+      }));
+      const archived = read(ARCHIVE);
+      const assignment = window.TP_ROLE_TEMPLATES.render('teacher', 'assignments', { count: practices.length, practices, archived, archiveCount: archived.length });
+      const data = B.load();
+      const questions = data.custom[courseId] || [];
+      const exams = data.exams.map(exam => ({
+        ...exam,
+        questionCount: exam.questions.length,
+        questions: exam.questions.map(question => ({
+          question: question.q,
+          options: question.options.map((text, index) => ({ letter: 'ABCD'[index], text, correct: index === question.answer }))
+        }))
+      }));
+      const bank = window.TP_ROLE_TEMPLATES.render('teacher', 'question-bank', {
+        courseOptions: TINHOC_DATA.courses.map(course => ({ ...course, selected: course.id === courseId ? 'selected' : '' })),
+        questionFields: ['A', 'B', 'C', 'D'].map(letter => ({ id: `bank${letter}`, label: `Lựa chọn ${letter}` })),
+        questions: questions.map(question => ({ ...question, question: question.q, answerText: question.options[question.answer] })),
+        questionCount: questions.length, exams
+      });
+      return assignment + bank;
+    },
+    lessons() {
+      const lessonItems = read(LESSONS);
+      return window.TP_ROLE_TEMPLATES.render('teacher', 'lessons', {
+        courses: chapters().map(item => ({ id: item.module.id, code: item.course.code, title: item.module.title })),
+        lessons: lessonItems, lessonCount: lessonItems.length
+      });
+    }
+  });
 })();
