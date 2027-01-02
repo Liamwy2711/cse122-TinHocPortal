@@ -1,6 +1,78 @@
 (() => {
   window.TP_ROLE_PAGES ||= {};
   window.TP_ROLE_PAGES.teacher = {
+    bindPage(route, context) {
+      if (route === 'submissions') this.bindSubmissions(context);
+      if (route === 'assignments') this.bindAssignments(context);
+      if (route === 'lessonsAdmin') this.bindLessons(context);
+    },
+    menu: [
+      { caption: 'GIẢNG DẠY', items: [
+        { route: 'dashboard', icon: '⊞', text: 'Bảng điều khiển GV' },
+        { route: 'courses', icon: '📚', text: 'Bài giảng' },
+        { route: 'lessonsAdmin', icon: '✍️', text: 'Soạn giáo án' },
+        { route: 'assignments', icon: '🧩', text: 'Giao bài thực hành' }
+      ]},
+      { caption: 'ĐÁNH GIÁ LỚP HỌC', items: [
+        { route: 'submissions', icon: '📝', text: 'Chấm bài sinh viên' },
+        { route: 'analysis', icon: '📊', text: 'Phân tích năng lực' },
+        { route: 'practice', icon: '⌘', text: 'Xem trước phòng Lab' }
+      ]}
+    ],
+    submissions({ getAllSubmissions, esc }) {
+      const items = getAllSubmissions();
+      return `
+        <div class="welcome-row"><div><span class="eyebrow">ĐÁNH GIÁ SẢN PHẨM</span><h1 class="page-title">Chấm điểm bài thực hành sinh viên</h1><p class="sub-title">Xem bài đã gửi và mở biểu mẫu chấm điểm, nhận xét.</p></div></div>
+        <section class="panel"><div class="table-wrap"><table><thead><tr><th>Mã SV</th><th>Sinh viên</th><th>Bài thực hành</th><th>Thời gian nộp</th><th>Trạng thái</th><th>Điểm</th><th>Nhận xét</th><th>Thao tác</th></tr></thead><tbody>${items.length ? items.map(item => `<tr><td><b>${esc(item.studentCode || 'SV')}</b></td><td>${esc(item.student)}</td><td>${esc(item.practiceTitle)}</td><td>${esc(item.submittedAt)}</td><td><span class="status ${item.status === 'Đã chấm' ? '' : 'pending'}">${esc(item.status)}</span></td><td><b>${esc(item.score)}</b></td><td>${esc(item.feedback || '—')}</td><td><button class="small-btn" data-grade-sub="${esc(item.id)}">Chấm điểm</button></td></tr>`).join('') : '<tr><td colspan="8" class="align-center empty-state">Chưa có bài nộp nào.</td></tr>'}</tbody></table></div></section>`;
+    },
+    analysis({ computeStudentAnalytics, esc }) {
+      const analytics = computeStudentAnalytics();
+      return `
+        <div class="welcome-row"><div><span class="eyebrow">PHÂN TÍCH LỚP HỌC</span><h1 class="page-title">Năng lực và cảnh báo học tập</h1><p class="sub-title">Tổng hợp tiến độ bài giảng, kết quả trắc nghiệm và điểm thực hành của sinh viên.</p></div></div>
+        <section class="panel"><div class="table-wrap"><table><thead><tr><th>Mã SV</th><th>Họ và tên</th><th>Lớp</th><th>Tiến độ</th><th>Lượt Quiz</th><th>Bài thực hành</th><th>Điểm TB</th><th>Đánh giá</th><th>Hồ sơ</th></tr></thead><tbody>${analytics.map(item => `<tr><td><b>${esc(item.code)}</b></td><td>${esc(item.name)}</td><td>${esc(item.className)}</td><td>${item.lessonPct}%</td><td>${item.quizCount}</td><td>${item.submittedCount}</td><td><b>${item.avgScore}</b></td><td><span class="status ${item.needSupport ? 'pending' : ''}">${esc(item.statusLabel)}</span></td><td><button class="small-btn" data-view-competency="${esc(item.id)}">Xem chi tiết</button></td></tr>`).join('')}</tbody></table></div></section>`;
+    },
+    bindSubmissions({ getAllSubmissions, openModal, esc, saveSubmission, addLog, closeModal, toast, renderPage }) {
+      document.querySelectorAll('[data-grade-sub]').forEach(button => button.addEventListener('click', () => {
+        const submission = getAllSubmissions().find(item => item.id === button.dataset.gradeSub);
+        if (!submission) return;
+        openModal(`Chấm điểm: ${submission.student}`, `<div class="form-grid"><div class="field"><label>Điểm số (thang 10)</label><input id="gradeScoreInput" type="number" step="0.5" min="0" max="10" value="${submission.score !== '-' ? esc(submission.score) : '8.5'}"></div><div class="field full"><label>Nhận xét của giảng viên</label><textarea id="gradeFeedbackInput">${esc(submission.feedback || 'Hoàn thành tốt yêu cầu thực hành.')}</textarea></div></div>`, '<button type="button" class="btn btn-primary" id="saveGradeBtn">Lưu điểm</button>');
+        document.querySelector('#saveGradeBtn')?.addEventListener('click', () => {
+          submission.score = document.querySelector('#gradeScoreInput')?.value || '8.5';
+          submission.feedback = document.querySelector('#gradeFeedbackInput')?.value || '';
+          submission.status = 'Đã chấm';
+          saveSubmission(submission);
+          addLog(`Chấm điểm ${submission.score} cho ${submission.student}`);
+          closeModal();
+          toast('Đã lưu điểm và nhận xét!');
+          renderPage();
+        });
+      }));
+    },
+    bindAssignments({ getPractices, savePractices, addLog, toast, renderPage }) {
+      document.querySelector('#createPracticeForm')?.addEventListener('submit', event => {
+        event.preventDefault();
+        const form = new FormData(event.target);
+        const practices = getPractices();
+        practices.push({ id: 'pr-' + Date.now(), title: String(form.get('title') || '').trim(), tool: String(form.get('tool') || 'Word'), level: String(form.get('level') || 'Cơ bản'), duration: '20 phút', description: String(form.get('description') || '').trim() });
+        savePractices(practices);
+        addLog(`Tạo bài thực hành mới: ${form.get('title')}`);
+        toast('Đã đăng bài thực hành mới!');
+        renderPage();
+      });
+    },
+    bindLessons({ TINHOC_DATA, addLog, toast, renderPage }) {
+      document.querySelector('#createLessonForm')?.addEventListener('submit', event => {
+        event.preventDefault();
+        const form = new FormData(event.target);
+        const course = TINHOC_DATA.courses.find(item => item.id === form.get('courseId'));
+        if (!course) return;
+        course.modules[0].lessons.push({ id: 'l-custom-' + Date.now(), title: String(form.get('title') || '').trim(), duration: '15 phút', objectives: String(form.get('objectives') || '').trim(), content: [String(form.get('content') || '').trim()], example: 'Áp dụng trực tiếp vào bài tập thực hành trên lớp.', tips: ['Ôn tập lại các bước chính sau giờ học.'] });
+        addLog(`Thêm bài giảng vào ${course.code}`);
+        toast('Đã thêm bài giảng vào chương trình!');
+        event.target.reset();
+        renderPage();
+      });
+    },
     dashboard({ getCurrentUser, getAllSubmissions, computeStudentAnalytics, getLogs, esc }) {
       const user = getCurrentUser();
       const submissions = getAllSubmissions();
